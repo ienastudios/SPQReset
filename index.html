@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:32</div>
+<div id="ver">v. 12/12/2026 01:35</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1281,7 +1281,7 @@ function drawColosseo(list){
     drawFrame('maga',MAGA.pose!=null?MAGA.pose:MAGA.talk?(Math.floor(T/260)%2?1:0):0,MAGA.x,MAGA.y,npcS(MAGA,'colosseo'),false);ctx.restore()}});
   list.push({y:676,d:()=>ctx.drawImage(S.f.sferaUnta&&IMG.tavolo_m2?IMG.tavolo_m2:IMG.tavolo_m,1995,370)});
   /* il gatto dentro la scatola: si vede la testa, il davanti della scatola lo copre */
-  if(S.f.missione&&gatSt()==='scatola'&&!GAT.anim&&!(GAT.peek>T))list.push({y:632,d:()=>{const f=Math.floor(T/5000)%5===4?6:Math.floor(T/3700)%6===5?5:4;drawFrame('gatto',f,1925,632,scaleAt(ROOMS.colosseo,632,1925),gatGuarda(false))}});
+  if(S.f.missione&&gatSt()==='scatola'&&!GAT.anim&&!(GAT.peek>T))list.push({y:632,d:()=>{const f=Math.floor(T/5000)%5===4?6:Math.floor(T/3700)%6===5?5:4;drawFrame('gatto',gatMira()?7:f,1925,gatMira()?606:632,scaleAt(ROOMS.colosseo,632,1925),gatGuarda(false))}});
   list.push({y:640,d:()=>ctx.drawImage(IMG.scatola_m,1810,560)});
 }
 const MAGA_CUT=660;
@@ -1741,17 +1741,34 @@ async function usaSuMaga(i){
   return false}
 /* E09/E11: lo specchietto porta il gatto, un salto alla volta, da un rialzo all'altro fino al tombino.
    Lo specchietto resta selezionato tra un tocco e l'altro; il gatto si acquatta, muove il sedere e salta sulla lucetta. */
-function gatSalta(dest){const g=GEN,x0=GAT.x,y0=GAT.y,d0=GAT.d||GAT.y,[x1,y1]=GPOS[dest],d1=GDEP[dest]||y1;
-  GAT.flip=x1<x0;GAT.anim=null;const k=DEV.fast?3:1,tW=900/k,tJ=Math.max(450,Math.abs(x1-x0)*1.6)/k,tL=260/k,t0=T,h=60+Math.max(0,y0-y1)*.4;
-  return new Promise(res=>{const st=()=>{if(g!==GEN)return;const e=T-t0;
-    if(e<tW){GAT.j={f:Math.floor(e/150)%2};}
-    else if(e<tW+tJ){const u=(e-tW)/tJ;GAT.j={f:2};GAT.x=x0+(x1-x0)*u;GAT.y=y0+(y1-y0)*u-h*Math.sin(Math.PI*u);GAT.d=d0+(d1-d0)*u}
-    else if(e<tW+tJ+tL){GAT.j={f:3};GAT.x=x1;GAT.y=y1;GAT.d=GDEP[dest]||0}
-    else{GAT.j=null;GAT.flip=false;res();return}
-    requestAnimationFrame(st)};st()})}
+function gatSalta(dest){const g=GEN,x0=GAT.x,y0=GAT.y,d0=GAT.d||GAT.y,[x1,y1]=GPOS[dest],d1=GDEP[dest]||y1,k=DEV.fast?3:1,dir=x1<x0?-1:1;
+  const rise=y0-y1>100,drop=y1-y0>100;
+  /* anima per ms (accelerato dal dev) chiamando fn(u) con u da 0 a 1 */
+  const anim=(ms,fn)=>new Promise(res=>{const t0=T,m=ms/k,st=()=>{if(g!==GEN)return;const u=Math.min(1,(T-t0)/m);fn(u);if(u>=1){res();return}requestAnimationFrame(st)};st()});
+  /* si abbassa e muove il sedere (fotogrammi 0-1) guardando verso la meta */
+  const prepara=async ms=>{GAT.anim=null;GAT.flip=dir<0;await anim(ms,u=>{GAT.j={f:Math.floor(u*ms/170)%2}})};
+  return(async()=>{
+    GAT.flip=dir<0;
+    if(rise){
+      /* cammina fino a poco prima del rialzo, si prepara, poi salta in su */
+      const sx=x1-dir*55;if(Math.abs(sx-x0)>10)await gatWalk(sx,y0,Math.abs(sx-x0)*7);if(g!==GEN)return;
+      await prepara(1000);if(g!==GEN)return;
+      GAT.j={f:3};await anim(700,u=>{const e=1-(1-u)*(1-u);GAT.x=sx+(x1-sx)*e;GAT.y=y0+(y1-y0)*e-45*Math.sin(Math.PI*u);GAT.d=d0+(d1-d0)*e;GAT.j={f:u<.8?3:0}});
+      GAT.x=x1;GAT.y=y1;GAT.d=d1;GAT.j={f:0};await anim(350,()=>{})}
+    else if(drop){
+      /* scende a terra con un balzo vicino al rialzo, poi va al tombino a piedi */
+      await prepara(700);if(g!==GEN)return;
+      const lx=x0+dir*70;GAT.j={f:2};await anim(650,u=>{GAT.x=x0+(lx-x0)*u;GAT.y=y0+(y1-y0)*u*u-50*Math.sin(Math.PI*u);GAT.d=0});
+      GAT.x=lx;GAT.y=y1;GAT.d=0;GAT.j={f:0};await anim(400,()=>{});if(g!==GEN)return;
+      GAT.j=null;await gatWalk(x1,y1,Math.abs(x1-lx)*7);if(g!==GEN)return;GAT.x=x1;GAT.y=y1}
+    else{
+      await prepara(900);if(g!==GEN)return;
+      GAT.j={f:2};await anim(Math.max(450,Math.abs(x1-x0)*1.6),u=>{GAT.x=x0+(x1-x0)*u;GAT.y=y0+(y1-y0)*u-60*Math.sin(Math.PI*u);GAT.d=d0+(d1-d0)*u});
+      GAT.x=x1;GAT.y=y1;GAT.j={f:3};await anim(260,()=>{})}
+    GAT.x=x1;GAT.y=y1;GAT.d=GDEP[dest]||0;GAT.j=null;GAT.flip=false;GAT.anim=null})()}
 function picVola(x0,y0,x1,y1,ms,flip){const g=GEN,t0=T,m=DEV.fast?ms/3:ms;PIC.anim={flip};
   return new Promise(res=>{const st=()=>{if(g!==GEN)return;const u=Math.min(1,(T-t0)/m);PIC.x=x0+(x1-x0)*u;PIC.y=y0+(y1-y0)*u-30*Math.sin(Math.PI*u);if(u>=1){PIC.anim=null;res();return}requestAnimationFrame(st)};st()})}
-const GHINT={scatola:'Il gatto non si muove dalla scatola. Gli serve una lucetta più in alto, a sinistra, oltre il tavolo: un muretto.',muro1:'Il gatto guarda lungo il muretto, a sinistra, verso il cartellone.',muro2:'Il gatto guarda in alto: la cima del cartellone, lì sopra.',cartellone:'Il gatto guarda giù, in basso a sinistra, verso il tombino.'};
+const GHINT={scatola:'Il gatto, dalla scatola, sbircia il muretto lì accanto, a sinistra.',muro1:'Il gatto guarda lungo il muretto, a sinistra, verso il cartellone.',muro2:'Il gatto guarda in alto: la cima del cartellone, lì sopra.',cartellone:'Il gatto guarda giù, in basso a sinistra, verso il tombino.'};
 async function specchioPunta(dest){
   const xy=CLICK_XY||GPOS[dest]||[P.x,P.y];CLICK_XY=null;
   /* calamita: un clic vicino al prossimo rialzo vale come quel rialzo */
