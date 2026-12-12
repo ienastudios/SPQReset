@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 02:21</div>
+<div id="ver">v. 12/12/2026 02:22</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -2924,7 +2924,7 @@ function start(d){
   let saved=null;
   if(d&&d.room&&ROOMS[d.room]&&Array.isArray(d.inv))S=d;
   else if((saved=readSave())&&saved.S.f.sveglio){S=saved.S;NOTE=saved.notes;checkNotes(true);saveNow.last=JSON.stringify({S:snap(),notes:NOTE})}else saved=null;
-  P.x=S.x;P.y=S.y;tick(0);render();renderInv();$('aubtn').textContent='Audio: '+(AU.on?'sì':'no');$('aubtn').setAttribute('aria-pressed',AU.on);
+  P.x=S.x;P.y=S.y;gatReset();tick(0);render();renderInv();$('aubtn').textContent='Audio: '+(AU.on?'sì':'no');$('aubtn').setAttribute('aria-pressed',AU.on);
   let n=0;
   FILES.forEach(f=>{const im=new Image();im.onload=im.onerror=()=>{n++;$('loadtxt').textContent='Caricamento grafica '+n+'/'+FILES.length;
     if(n===FILES.length){$('loadov').hidden=true;
