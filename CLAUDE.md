@@ -8,7 +8,7 @@ Gioco punta e clicca di Fabio. Questo file sostituisce il doc di progetto della 
 - **Pubblicazione** (sostituisce la regola «pubblica l'artifact dopo ogni modifica»): dopo ogni modifica approvata → aggiornare `#ver`, commit con messaggio in italiano, `git push`. Se il repo ha GitHub Pages attivo, il push pubblica il gioco al link di Pages. Non chiedere conferma per commit e push dei lavori che Fabio ha chiesto.
 - **Versione visibile**: in basso a destra «v. GG/MM/AAAA HH:MM» (`<div id="ver">`), ora di Roma reale (`TZ=Europe/Rome date '+%d/%m/%Y %H:%M'`), mai stimata.
 - **Vecchio artifact** su claude.ai (slug `bbfb1e20-4e8f-42f9-80ce-6c2bdfeb5513`, «v. 11/12/2026 15:55»): da qui in poi NON è più la fonte. La fonte è questo repo.
-- **Da fare subito**: manca `snd/voci/c2p.mp3` (pacchetto voci del protagonista, Cap. 2, ~6 MB: era troppo grande per l'esportazione). Senza, le battute del protagonista del Cap. 2 restano mute. Ricostruirlo (vedi `docs/riferimento.md` → Pacchetti voce, `VIDX`) o farlo scaricare a Fabio dall'artifact.
+- **c2p.mp3** (voci protagonista Cap. 2): recuperato dall'artifact il 12 dic 2026.
 
 ## Come parlare a Fabio
 - **Risposte brevi e concise, sempre.** Il testo lungo non lo legge. Poche righe, niente dettagli tecnici se non li chiede.
@@ -91,7 +91,6 @@ Punta e clicca alla Monkey Island (3 medaglioni occhio/mano/bocca, inventario, �
 - Pubblicazione su itch.io come vetrina (dopo GitHub Pages).
 
 ## Da fare
-- [ ] Ricostruire `snd/voci/c2p.mp3` (vedi sopra)
 - [ ] Ripassare le posizioni «di lato» e gli ingombri (`block`) nelle stanze dei capitoli 1 e 2
 - [ ] Voci del Cap. 2 (comprese «Permesso.», menù, duello, foto). Cap. 3: FATTE (12 dic)
 - [ ] Capitolo 4: Piazza Navona, Arturo (foglio approvato `77b0c973-ef53-487b-8786-1da5fb22cbb1`)
