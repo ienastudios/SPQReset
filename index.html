@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:51</div>
+<div id="ver">v. 12/12/2026 01:52</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1291,7 +1291,9 @@ function drawColosseo(list){
   if(S.f.missione&&gatSt()==='scatola'&&!GAT.anim&&!GAT.j&&!(GAT.peek>T))list.push({y:632,d:()=>{const f=Math.floor(T/5000)%5===4?6:Math.floor(T/3700)%6===5?5:4;drawFrame('gatto',gatMira()?7:f,1925,gatMira()?606:632,scaleAt(ROOMS.colosseo,632,1925),gatGuarda(false))}});
   list.push({y:640,d:()=>ctx.drawImage(IMG.scatola_m,1810,560)});
   /* cartello e lampione stanno davanti al muretto: il gatto sul muretto passa dietro (ritagli dello sfondo) */
-  list.push({y:600,d:()=>{ctx.drawImage(IMG.cart_m,1266,370);ctx.drawImage(IMG.palo_m,1428,370)}});
+  list.push({y:600,d:()=>{ctx.drawImage(IMG.cart_m,1266,370);ctx.drawImage(IMG.palo_m,1428,370);
+    /* le scritte del cartellone stanno sopra il ritaglio */
+    ctx.save();ctx.beginPath();ctx.rect(1266,370,134,89);ctx.clip();drawLed();ctx.restore()}});
 }
 const MAGA_CUT=660;
 function drawColosseoPost(){if(S.room==='colosseo')turFlash();if(T<FLASH){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(Math.round(camX),0,W,H)}}
