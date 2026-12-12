@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 02:20</div>
+<div id="ver">v. 12/12/2026 02:21</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1281,7 +1281,7 @@ function drawColosseo(list){
   if(idle&&tc>=TUR_FL&&tc<TUR_FL+150&&TUR.last!==cyc){TUR.last=cyc;TUR.fl=T+150;TUR.f=0;if(S.room==='colosseo')playS('scatto',.3,panX(LUI.x),.95+Math.random()*.1)}
   const tl=LUI.pose!=null?LUI.pose:S.f.e11?(Math.floor(T/3000)%2?1:2):(tc>6400&&tc<8200?2:0),te=LEI.pose!=null?LEI.pose:LEI.talk?(Math.floor(T/300)%2?0:2):S.f.e11?1:(idle&&tc>6900&&tc<8400?2:0);
   /* dopo il «nuovo monumento» il turista fotografa il gatto accovacciato: ogni scatto ha il suo lampo */
-  if(S.f.e11&&LUI.pose==null&&S.room==='colosseo'){const q=Math.floor(T/1500);if(TUR.q!==q&&T%1500>900){TUR.q=q;TUR.fl=T+170;TUR.f=tl;FLASH=T+200;playS('scatto',.5,panX(LUI.x),.95+Math.random()*.1)}}
+  if(S.f.e11&&LUI.pose==null&&tl===1&&S.room==='colosseo'){const q=Math.floor(T/1500);if(TUR.q!==q&&T%1500>900){TUR.q=q;TUR.fl=T+170;TUR.f=tl;FLASH=T+200;playS('scatto',.5,panX(LUI.x),.95+Math.random()*.1)}}
   list.push({y:LUI.y,d:()=>drawFrame('tur_lui',tl,LUI.x,LUI.y,npcS(LUI,'colosseo'),false)});
   list.push({y:LEI.y,d:()=>drawFrame('tur_lei',te,LEI.x,LEI.y,npcS(LEI,'colosseo'),false)});
   /* gatto */
