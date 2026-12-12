@@ -105,3 +105,4 @@ Nota (12 dic): scritto quando il gioco viveva nell'artifact di claude.ai. I perc
 
 ## Mappa (12 dic 2026)
 - Un solo disegno `img/mappa.webp` (1376×768, con Navona dipinta). Hotspot nella stanza `mappa`; `MAPL` = nome + segnalino dei luoghi raggiungibili (tutti scritti); `MAPFOG` = nuvole pixelate (disegnate col codice) sulle zone ancora da scoprire, ognuna con la sua condizione `on`. Per sbloccare un luogo: hotspot + riga in `MAPL` + togliere/condizionare la nuvola. Per allargare la mappa serve disegnare altre zone con Nano Banana (si allarga a destra/in alto).
+- Mappa a tutto schermo: aprendola sparisce la barra laterale (`body.mapfull`) e compare «Chiudi mappa» (`#mapclose`), che riporta nella stanza di partenza (`MAPBACK`).
