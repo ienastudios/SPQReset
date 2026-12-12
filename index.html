@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:42</div>
+<div id="ver">v. 12/12/2026 01:47</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1241,6 +1241,12 @@ function drawLed(){const x=1290,y=287,w=73,h=155;ctx.save();ctx.beginPath();ctx.
   L.forEach((l,i)=>{const yy=Math.round((y+h-off+i*lh)/2)*2;if(!l||yy<y-lh||yy>y+h)return;let fs=15;do{ctx.font=`600 ${fs}px "Jersey 15",monospace`;if(ctx.measureText(l).width<=w-4)break;fs--}while(fs>9);
     ctx.fillStyle=LED_RED.has(l)?'#a8340e':'#6e4312';ctx.fillText(l,x+w/2,yy)});
   ctx.restore()}
+/* bagliorino d'aiuto: compare sul punto giusto dopo 3 errori sullo stesso passo */
+const GLINT={on:false,x:0,y:0,step:''};
+function drawGlint(){if(!GLINT.on)return;if(S.room!=='colosseo'||!gatNext()||GLINT.step!==gatSt()||!has('specchio')){GLINT.on=false;return}
+  const G=2.3,p=.55+.45*Math.sin(T/280),x=Math.round(GLINT.x/G)*G,y=Math.round(GLINT.y/G)*G,L=Math.round(5+5*p);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.5*p;ctx.fillStyle='#fffbe8';ctx.fillRect(x-G*1.5,y-G*1.5,G*3,G*3);ctx.fillStyle='rgba(255,246,200,.85)';
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=2;k<L;k++)ctx.fillRect(x+dx*k*G-G/2,y+dy*k*G-G/2,G,G);ctx.restore()}
 function drawLuce(){if(!LUCE.on)return;const k=Math.min(1,(T-LUCE.t0)/250),jx=Math.round(Math.sin(T/90)*3/2)*2,jy=Math.round(Math.cos(T/110)*2/2)*2;
   const x=LUCE.x+jx,y=LUCE.y+jy,rw=34,rh=11;ctx.save();ctx.globalCompositeOperation='lighter';
   for(let yy=-rh;yy<=rh;yy+=2)for(let xx=-rw;xx<=rw;xx+=2){const d=(xx*xx)/(rw*rw)+(yy*yy)/(rh*rh);if(d>1)continue;const a=(1-d)*.55*k;ctx.fillStyle=`rgba(255,248,200,${a.toFixed(3)})`;ctx.fillRect(Math.round(x+xx),Math.round(y+yy),2,2)}
@@ -1252,7 +1258,7 @@ function turFlash(){if(T>=TUR.fl)return;const s=npcS(LUI,'colosseo'),G=2.3,x=Mat
   ctx.save();ctx.globalAlpha=Math.min(1,a*1.4);ctx.fillStyle='#fffbe8';ctx.fillRect(x-G*2,y-G*2,G*4,G*4);ctx.fillStyle='rgba(255,250,220,.8)';for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=3;k<7;k++)ctx.fillRect(x+dx*k*G-G/2,y+dy*k*G-G/2,G,G);ctx.restore()}
 let FLASH=0;function shutter(){FLASH=T+140;playS('scatto',.8,panX(LUI.x),.95+Math.random()*.1)}
 function drawColosseo(list){
-  drawLed();drawLuce();
+  drawLed();drawLuce();drawGlint();
   /* Remo */
   if(S.f.e11){list.push({y:592,d:()=>drawFrame('remo_sit',0,SIT_P[0],SIT_P[1],SIT_S,false)})}
   else if(REMO.cl)list.push({y:Math.max(600,REMO.y),d:()=>drawFrame('remo_cl',REMO.cl.f,REMO.x,REMO.y,REMO.cl.s,false)});
@@ -1781,7 +1787,12 @@ async function specchioPunta(dest){
   MIRA=true;
   const xy=CLICK_XY||GPOS[dest]||[P.x,P.y];CLICK_XY=null;
   /* calamita: un clic vicino al prossimo rialzo vale come quel rialzo */
-  {const n=gatNext();if(n&&dest!=='piccione'&&S.f.missione&&Math.hypot((xy[0]-GPOS[n][0])*.7,xy[1]-GPOS[n][1])<420){dest=n;S.f.gFail=0}else if(n&&dest!=='piccione'&&S.f.missione){S.f.gFail=(S.f.gFail||0)+1;if(S.f.gFail>=3){dest=n;S.f.gFail=0;S.f.gAiuto=true}}}
+  {const n=gatNext();if(n&&dest!=='piccione'&&S.f.missione){
+    if(S.f.gStep!==gatSt()){S.f.gStep=gatSt();S.f.gFail=0}
+    if((dest==='muro1'||dest==='muro2')&&(n==='muro1'||n==='muro2'))dest=n;
+    if(dest!==n&&Math.hypot((xy[0]-GPOS[n][0])*.8,xy[1]-GPOS[n][1])<130)dest=n;
+    if(dest===n)S.f.gFail=0;
+    else{S.f.gFail=(S.f.gFail||0)+1;if(S.f.gFail>=3){GLINT.on=true;GLINT.step=gatSt();GLINT.x=GPOS[n][0];GLINT.y=GPOS[n][1]-8}}}}
   const tgt=(dest==='selciato'||dest==='piccione')?xy:[GPOS[dest][0],GPOS[dest][1]-6];
   P.face=tgt[0]>P.x?1:-1;await pose('act',3,0);
   LUCE.on=true;LUCE.x=dest==='piccione'?PIC.x:tgt[0];LUCE.y=dest==='piccione'?PIC.y-28:tgt[1];LUCE.t0=T;SFX.blip();await wait(450);
@@ -1800,7 +1811,6 @@ async function specchioPunta(dest){
     if(t>cur+1){GAT.pose=6;playS('fusa',.7,panX(GAT.x));await say(P,'Troppo lontano per un salto solo. Il gatto non si scomoda: sbadiglia.');GAT.pose=null;await say(P,GHINT[gatSt()]);return}
     if(dest==='cartellone'&&S.f.piccione==='su'){GAT.pose=4;await say(P,'Il gatto non guarda la lucetta: fissa il piccione sul cartellone. Il piccione fissa lui.');await say(P,'Prima devo togliere di mezzo quel piccione.');GAT.pose=null;return}
     if(dest==='tombino'&&!S.f.remoSu){LUCE.x=REMO.x+6;LUCE.y=REMO.y-8;await wait(300);await say(P,'La luce finisce dritta sul sandalo di Remo. Il gatto non salta su un piede di gladiatore.');await sayRemo('Ahó, che me stai a fa\' la pedicure?');return}
-    if(S.f.gAiuto){S.f.gAiuto=false;await say(P,'La mano mi scappa da sola: la lucetta va dove il gatto sta guardando.')}
     /* passo giusto */
     if(cur===0){GAT.x=1925;GAT.y=632;GAT.d=632;GAT.j={f:0}}
     gatMiao(1);
