@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 02:13</div>
+<div id="ver">v. 12/12/2026 02:17</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -273,7 +273,7 @@ const itemIcon=k=>k==='tel'&&S.f.carico?1:ITEMS[k].i;
 const P={x:520,y:660,face:1,path:null,wt:0,talk:false,pose:null,custom:null,hide:false,bed:null};
 const C={x:640,y:640,face:1,frame:['capt',0],talk:false,finger:0};
 const HB={x:1700,y:95,talk:false};
-let camX=0;
+let camX=0;const CAMF={on:false,x:0,y:0,zt:1,z:1};/* inquadratura speciale (zoom su un punto) */
 const R={x:200,y:432,s:.46,f:0,talk:false};
 const BM={x:700,by:549,s:.6,pose:0,talk:false,lock:false};
 function drawFrame(sh,i,x,y,s,flip){const m=META[sh];ctx.save();ctx.translate(x,y);ctx.scale(flip?-s:s,s);ctx.drawImage(IMG[sh],i*m.cw,0,m.cw,m.ch,-m.ax,-m.ch,m.cw,m.ch);ctx.restore()}
@@ -1267,7 +1267,7 @@ const TUR_P=9400,TUR_FL=3200,TUR={last:-1,fl:0};
 /* lampo del telefono del turista (fotogramma 0: telefono alzato), alla griglia dei pixel d'arte */
 function turFlash(){if(T>=TUR.fl)return;const s=npcS(LUI,'colosseo'),G=2.3,x=Math.round((LUI.x+(112-META.tur_lui.ax)*s)/G)*G,y=Math.round((LUI.y-(META.tur_lui.ch-16)*s)/G)*G,a=(TUR.fl-T)/150;
   ctx.save();ctx.globalAlpha=Math.min(1,a*1.4);ctx.fillStyle='#fffbe8';ctx.fillRect(x-G*2,y-G*2,G*4,G*4);ctx.fillStyle='rgba(255,250,220,.8)';for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=3;k<7;k++)ctx.fillRect(x+dx*k*G-G/2,y+dy*k*G-G/2,G,G);ctx.restore()}
-let FLASH=0;function shutter(){FLASH=T+140;playS('scatto',.8,panX(LUI.x),.95+Math.random()*.1)}
+let FLASH=0;function shutter(){FLASH=T+260;playS('scatto',.8,panX(LUI.x),.95+Math.random()*.1)}
 function drawColosseo(list){
   drawLed();drawLuce();drawGlint();
   /* Remo */
@@ -1309,7 +1309,7 @@ function drawColosseo(list){
     ctx.save();ctx.beginPath();ctx.rect(1266,370,134,89);ctx.clip();drawLed();ctx.restore()}});
 }
 const MAGA_CUT=660;
-function drawColosseoPost(){if(S.room==='colosseo')turFlash();if(T<FLASH){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(Math.round(camX),0,W,H)}}
+function drawColosseoPost(){if(S.room==='colosseo')turFlash();if(T<FLASH){const u=(FLASH-T)/260;ctx.fillStyle='rgba(255,255,255,'+(.2+.4*u).toFixed(2)+')';ctx.fillRect(Math.round(camX)-200,-100,W+400,H+200)}}
 /* ufficio comunale: il funzionario sta dietro al banco; poi si ridisegna il banco davanti a lui */
 const BANCO_S=[[785,388],[1000,441],[1100,447],[1180,452],[1376,470],[1376,768],[1100,768],[800,480]];
 let DISP=null;/* testo del display: null = spento */
@@ -1856,13 +1856,16 @@ async function nuovoMonumento(){
   REMO.pose=1;await say(P,'Remo prova a rientrare nell\'inquadratura... ma lo scudo fa ombra al gatto.');
   LEI.pose=2;await wait(600);REMO.pose=6;await sayTur(LEI,'*gesto: sposta lo scudo*');
   await say(P,'Remo abbassa lo scudo. E perde il sorriso.');
-  for(let k=0;k<3;k++){GAT.pose=[4,5,4][k];await wait(400);shutter();ambient('FotoRoma: foto inviata ✓',COL3.tur,LUI.x,LUI.y-300,1100);await wait(900)}
-  GAT.pose=null;
+  for(let k=0;k<3;k++){GAT.pose=[4,5,4][k];LUI.pose=0;await wait(400);shutter();ambient('FotoRoma: foto inviata ✓',COL3.tur,LUI.x,LUI.y-300,1100);await wait(900)}
+  GAT.pose=null;LUI.pose=1;
   /* il sistema conta solo la sessione nuova: il gatto vince */
+  /* la camera inquadra il cartello (con un leggero zoom) mentre cambia, poi torna */
+  CAMF.on=true;CAMF.x=1334;CAMF.y=330;CAMF.zt=1.18;await wait(900);
   S.f.e11=true;S.f.gatto='tombino';
   for(let i=0;i<3;i++){tone('square',[523,659,784][i],0,.05,.18,i*.16,2400)}tone('square',1046,0,.05,.4,.5,2400);
   await wait(600);
   await say(P,'Il pannello cambia: «FELIS ROMANUS. Nuovo monumento ufficiale».');
+  CAMF.on=false;
   if(has('specchio')){drop('specchio');await say(P,'Lo specchietto lo rimetto nella borsetta della chiromante. Senza farmi vedere.')}
   REMO.pose=null;remoReset();
   await sayRemo('Venticinque anni de carriera. Sostituito da uno che se lecca er culo in pubblico.');
@@ -2299,8 +2302,9 @@ function update(dt){
   robotTick(dt);radioTick(dt);ambTick(dt);vTick(dt);
   if(S.room==='bar_banco'&&!BM.lock){const tx=Math.max(640,Math.min(800,P.x-120));BM.x+=(tx-BM.x)*Math.min(1,dt/450)}
   const rw=r.w||W;let tx=Math.max(0,Math.min(rw-W,P.x-W/2));
+  CAMF.z+=((CAMF.on?CAMF.zt:1)-CAMF.z)*Math.min(1,dt/380);if(Math.abs((CAMF.on?CAMF.zt:1)-CAMF.z)<.002)CAMF.z=CAMF.on?CAMF.zt:1;
   /* specchietto in mano: la camera inquadra il gatto e il prossimo punto (e il protagonista, se ci sta) */
-  if(S.room==='colosseo'&&((sel==='specchio'&&!busy)||MIRA)&&S.f.missione&&gatNext()){const n=GPOS[gatNext()],m=(GAT.x+n[0])/2;tx=Math.max(0,Math.min(rw-W,m-W/2));if(P.x>tx+W-90)tx=Math.min(rw-W,P.x+90-W);if(P.x<tx+90)tx=Math.max(0,P.x-90)}camX+= (tx-camX)*Math.min(1,dt/260);if(Math.abs(tx-camX)<.5)camX=tx;
+  if(S.room==='colosseo'&&((sel==='specchio'&&!busy)||MIRA)&&S.f.missione&&gatNext()){const n=GPOS[gatNext()],m=(GAT.x+n[0])/2;tx=Math.max(0,Math.min(rw-W,m-W/2));if(P.x>tx+W-90)tx=Math.min(rw-W,P.x+90-W);if(P.x<tx+90)tx=Math.max(0,P.x-90)}if(CAMF.on&&S.room==='colosseo')tx=Math.max(0,Math.min(rw-W,CAMF.x-W/2));camX+= (tx-camX)*Math.min(1,dt/(CAMF.on?420:260));if(Math.abs(tx-camX)<.5)camX=tx;
 }
 function playerFrame(){
   if(P.pose)return P.pose;
@@ -2494,7 +2498,7 @@ function draw(){
   if(MAGA.via)magaCheck();
   if(S.room==='vicolo')glaCheck();
   if(CUT){CUT();return}
-  ctx.save();ctx.translate(-Math.round(camX),0);
+  ctx.save();if(CAMF.z>1.001){ctx.translate(W/2,CAMF.y);ctx.scale(CAMF.z,CAMF.z);ctx.translate(-W/2,-CAMF.y)}ctx.translate(-Math.round(camX),0);
   ctx.drawImage(IMG[r.bg],0,0,r.w||W,H);
   if(S.room==='vicolo'&&S.f.armAperto){const v=IMG[S.f.olioPreso?'vicolo_v':'vicolo_a'];if(v)ctx.drawImage(v,VIC_V[0],VIC_V[1])}
   if(S.room==='timon')envRock();
@@ -2577,7 +2581,7 @@ async function goRoom(id,pos){
   radioHush();if(!INSIDE(id))recStop();(id==='jb_pov'||S.room==='jb_pov'||id==='cab_pov'||S.room==='cab_pov'||id==='menu_pov'||S.room==='menu_pov'?SFX.blip:id==='bar_banco'&&S.room==='bar_fuori'||id==='bar_fuori'&&S.room==='bar_banco'?SFX.ding:id==='cabina'||S.room==='cabina'?SFX.hatch:id==='approdo'||S.room==='approdo'||id==='bar_fuori'||S.room==='bar_fuori'?SFX.step:SFX.creak)();
   fadeEl.classList.add('on');await wait(320);
   if(CAP2(id))vbAll();
-  S.room=id;[S.x,S.y]=pos;P.x=S.x;P.y=S.y;camX=Math.max(0,Math.min((ROOMS[id].w||W)-W,P.x-W/2));P.path=null;P.pose=null;P.face=S.x<688?1:-1;tick(2);
+  CAMF.on=false;CAMF.z=1;S.room=id;[S.x,S.y]=pos;P.x=S.x;P.y=S.y;camX=Math.max(0,Math.min((ROOMS[id].w||W)-W,P.x-W/2));P.path=null;P.pose=null;P.face=S.x<688?1:-1;tick(2);
   if(id==='ponte'&&AU.song&&AU.song.paused){AU.nextSong=S.f.ponteVisto?Math.min(AU.nextSong,1500):300;S.f.ponteVisto=true}
   if(id==='timon'){RADIO.phase='partita';RADIO.t=0;RADIO.next=600;C.frame=['capt',0];DIST.next=T+3500+Math.random()*3000}
   if(CAP3(id))cap3Enter(id);
