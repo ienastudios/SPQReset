@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:35</div>
+<div id="ver">v. 12/12/2026 01:38</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1219,8 +1219,9 @@ const GORD=['scatola','muro1','muro2','cartellone','tombino'];
 /* aiuto: prossimo rialzo e verso in cui il gatto guarda quando si ha lo specchietto in mano */
 function gatNext(){const i=GORD.indexOf(gatSt());return i>=0&&i<GORD.length-1?GORD[i+1]:null}
 /* con lo specchietto in mano il gatto si abbassa e guarda di lato verso il prossimo punto (fotogramma 7) */
-const gatMira=()=>sel==='specchio'&&!!gatNext()&&S.f.missione&&!GAT.anim&&!GAT.j;
-function gatGuarda(f){const n=gatNext();if(sel!=='specchio'||!n||!S.f.missione||GAT.anim||GAT.j)return f;return GPOS[n][0]<GAT.x}
+let MIRA=false;/* vero finché dura il gesto dello specchietto (durante le battute sel è azzerato) */
+const gatMira=()=>(sel==='specchio'||MIRA)&&!!gatNext()&&S.f.missione&&!GAT.anim&&!GAT.j;
+function gatGuarda(f){const n=gatNext();if(!(sel==='specchio'||MIRA)||!n||!S.f.missione||GAT.anim||GAT.j)return f;return GPOS[n][0]<GAT.x}
 const gatS=()=>scaleAt(ROOMS.colosseo,GAT.d||GAT.y,GAT.x);
 let CLICK_XY=null;
 const PIC={anim:null,x:1296,y:238};
@@ -1768,8 +1769,9 @@ function gatSalta(dest){const g=GEN,x0=GAT.x,y0=GAT.y,d0=GAT.d||GAT.y,[x1,y1]=GP
     GAT.x=x1;GAT.y=y1;GAT.d=GDEP[dest]||0;GAT.j=null;GAT.flip=false;GAT.anim=null})()}
 function picVola(x0,y0,x1,y1,ms,flip){const g=GEN,t0=T,m=DEV.fast?ms/3:ms;PIC.anim={flip};
   return new Promise(res=>{const st=()=>{if(g!==GEN)return;const u=Math.min(1,(T-t0)/m);PIC.x=x0+(x1-x0)*u;PIC.y=y0+(y1-y0)*u-30*Math.sin(Math.PI*u);if(u>=1){PIC.anim=null;res();return}requestAnimationFrame(st)};st()})}
-const GHINT={scatola:'Il gatto, dalla scatola, sbircia il muretto lì accanto, a sinistra.',muro1:'Il gatto guarda lungo il muretto, a sinistra, verso il cartellone.',muro2:'Il gatto guarda in alto: la cima del cartellone, lì sopra.',cartellone:'Il gatto guarda giù, in basso a sinistra, verso il tombino.'};
+const GHINT={scatola:'Il gatto, dalla scatola, sbircia il muretto lì accanto.',muro1:'Il gatto guarda lungo il muretto, a sinistra, verso il cartellone.',muro2:'Il gatto guarda in alto: la cima del cartellone, lì sopra.',cartellone:'Il gatto guarda giù, in basso a sinistra, verso il tombino.'};
 async function specchioPunta(dest){
+  MIRA=true;
   const xy=CLICK_XY||GPOS[dest]||[P.x,P.y];CLICK_XY=null;
   /* calamita: un clic vicino al prossimo rialzo vale come quel rialzo */
   {const n=gatNext();if(n&&dest!=='piccione'&&S.f.missione&&Math.hypot((xy[0]-GPOS[n][0])*.7,xy[1]-GPOS[n][1])<420){dest=n;S.f.gFail=0}else if(n&&dest!=='piccione'&&S.f.missione){S.f.gFail=(S.f.gFail||0)+1;if(S.f.gFail>=3){dest=n;S.f.gFail=0;S.f.gAiuto=true}}}
@@ -1803,7 +1805,7 @@ async function specchioPunta(dest){
     P.pose=null;await say(P,L[dest]);render();
     if(dest==='muro2'&&!S.f.piccione){S.f.piccione='su';playS('piccioni',.8,panX(PIC.x));await picVola(900,60,1296,238,1300,false);PIC.x=1296;PIC.y=238;
       await say(P,'Un piccione atterra in cima al cartellone. Il gatto si irrigidisce.')}
-  }finally{LUCE.on=false;P.pose=null;
+  }finally{MIRA=false;LUCE.on=false;P.pose=null;
     if(S.room==='colosseo'&&has('specchio')&&gatSt()!=='tombino'){setVerb('usa');sel='specchio';renderInv();upLine()}}
 }
 async function specchioGatto(){
@@ -2260,7 +2262,7 @@ function update(dt){
   if(S.room==='bar_banco'&&!BM.lock){const tx=Math.max(640,Math.min(800,P.x-120));BM.x+=(tx-BM.x)*Math.min(1,dt/450)}
   const rw=r.w||W;let tx=Math.max(0,Math.min(rw-W,P.x-W/2));
   /* specchietto in mano: la camera inquadra il gatto e il prossimo punto (e il protagonista, se ci sta) */
-  if(S.room==='colosseo'&&sel==='specchio'&&S.f.missione&&gatNext()&&!busy){const n=GPOS[gatNext()],m=(GAT.x+n[0])/2;tx=Math.max(0,Math.min(rw-W,m-W/2));if(P.x>tx+W-90)tx=Math.min(rw-W,P.x+90-W);if(P.x<tx+90)tx=Math.max(0,P.x-90)}camX+= (tx-camX)*Math.min(1,dt/260);if(Math.abs(tx-camX)<.5)camX=tx;
+  if(S.room==='colosseo'&&((sel==='specchio'&&!busy)||MIRA)&&S.f.missione&&gatNext()){const n=GPOS[gatNext()],m=(GAT.x+n[0])/2;tx=Math.max(0,Math.min(rw-W,m-W/2));if(P.x>tx+W-90)tx=Math.min(rw-W,P.x+90-W);if(P.x<tx+90)tx=Math.max(0,P.x-90)}camX+= (tx-camX)*Math.min(1,dt/260);if(Math.abs(tx-camX)<.5)camX=tx;
 }
 function playerFrame(){
   if(P.pose)return P.pose;
