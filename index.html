@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 02:17</div>
+<div id="ver">v. 12/12/2026 02:20</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1263,9 +1263,9 @@ function drawLuce(){if(!LUCE.on)return;const k=Math.min(1,(T-LUCE.t0)/250),jx=Ma
   ctx.fillStyle=`rgba(255,253,240,${(.85*k).toFixed(3)})`;ctx.fillRect(Math.round(x-14*q),Math.round(y-1),Math.round(28*q),2);ctx.fillRect(Math.round(x-1),Math.round(y-10*q),2,Math.round(20*q));
   ctx.restore()}
 /* scatto dei turisti: un lampo bianco breve */
-const TUR_P=9400,TUR_FL=3200,TUR={last:-1,fl:0};
+const TUR_P=9400,TUR_FL=3200,TUR={last:-1,fl:0,f:0,q:-1};const TUR_PH=[[112,16],[121,185],[22,105]];
 /* lampo del telefono del turista (fotogramma 0: telefono alzato), alla griglia dei pixel d'arte */
-function turFlash(){if(T>=TUR.fl)return;const s=npcS(LUI,'colosseo'),G=2.3,x=Math.round((LUI.x+(112-META.tur_lui.ax)*s)/G)*G,y=Math.round((LUI.y-(META.tur_lui.ch-16)*s)/G)*G,a=(TUR.fl-T)/150;
+function turFlash(){if(T>=TUR.fl)return;const s=npcS(LUI,'colosseo'),G=2.3,ph=TUR_PH[TUR.f]||TUR_PH[0],x=Math.round((LUI.x+(ph[0]-META.tur_lui.ax)*s)/G)*G,y=Math.round((LUI.y-(META.tur_lui.ch-ph[1])*s)/G)*G,a=(TUR.fl-T)/150;
   ctx.save();ctx.globalAlpha=Math.min(1,a*1.4);ctx.fillStyle='#fffbe8';ctx.fillRect(x-G*2,y-G*2,G*4,G*4);ctx.fillStyle='rgba(255,250,220,.8)';for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=3;k<7;k++)ctx.fillRect(x+dx*k*G-G/2,y+dy*k*G-G/2,G,G);ctx.restore()}
 let FLASH=0;function shutter(){FLASH=T+260;playS('scatto',.8,panX(LUI.x),.95+Math.random()*.1)}
 function drawColosseo(list){
@@ -1278,8 +1278,10 @@ function drawColosseo(list){
   /* turisti */
   /* ciclo dei turisti: scatto (flash del telefono), lui controlla la foto, lei chiede un'altra posa */
   const tc=T%TUR_P,cyc=Math.floor(T/TUR_P),idle=!S.f.e11&&LUI.pose==null;
-  if(idle&&tc>=TUR_FL&&tc<TUR_FL+150&&TUR.last!==cyc){TUR.last=cyc;TUR.fl=T+150;if(S.room==='colosseo')playS('scatto',.3,panX(LUI.x),.95+Math.random()*.1)}
+  if(idle&&tc>=TUR_FL&&tc<TUR_FL+150&&TUR.last!==cyc){TUR.last=cyc;TUR.fl=T+150;TUR.f=0;if(S.room==='colosseo')playS('scatto',.3,panX(LUI.x),.95+Math.random()*.1)}
   const tl=LUI.pose!=null?LUI.pose:S.f.e11?(Math.floor(T/3000)%2?1:2):(tc>6400&&tc<8200?2:0),te=LEI.pose!=null?LEI.pose:LEI.talk?(Math.floor(T/300)%2?0:2):S.f.e11?1:(idle&&tc>6900&&tc<8400?2:0);
+  /* dopo il «nuovo monumento» il turista fotografa il gatto accovacciato: ogni scatto ha il suo lampo */
+  if(S.f.e11&&LUI.pose==null&&S.room==='colosseo'){const q=Math.floor(T/1500);if(TUR.q!==q&&T%1500>900){TUR.q=q;TUR.fl=T+170;TUR.f=tl;FLASH=T+200;playS('scatto',.5,panX(LUI.x),.95+Math.random()*.1)}}
   list.push({y:LUI.y,d:()=>drawFrame('tur_lui',tl,LUI.x,LUI.y,npcS(LUI,'colosseo'),false)});
   list.push({y:LEI.y,d:()=>drawFrame('tur_lei',te,LEI.x,LEI.y,npcS(LEI,'colosseo'),false)});
   /* gatto */
