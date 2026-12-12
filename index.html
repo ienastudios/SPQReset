@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:38</div>
+<div id="ver">v. 12/12/2026 01:41</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1282,7 +1282,7 @@ function drawColosseo(list){
     drawFrame('maga',MAGA.pose!=null?MAGA.pose:MAGA.talk?(Math.floor(T/260)%2?1:0):0,MAGA.x,MAGA.y,npcS(MAGA,'colosseo'),false);ctx.restore()}});
   list.push({y:676,d:()=>ctx.drawImage(S.f.sferaUnta&&IMG.tavolo_m2?IMG.tavolo_m2:IMG.tavolo_m,1995,370)});
   /* il gatto dentro la scatola: si vede la testa, il davanti della scatola lo copre */
-  if(S.f.missione&&gatSt()==='scatola'&&!GAT.anim&&!(GAT.peek>T))list.push({y:632,d:()=>{const f=Math.floor(T/5000)%5===4?6:Math.floor(T/3700)%6===5?5:4;drawFrame('gatto',gatMira()?7:f,1925,gatMira()?606:632,scaleAt(ROOMS.colosseo,632,1925),gatGuarda(false))}});
+  if(S.f.missione&&gatSt()==='scatola'&&!GAT.anim&&!GAT.j&&!(GAT.peek>T))list.push({y:632,d:()=>{const f=Math.floor(T/5000)%5===4?6:Math.floor(T/3700)%6===5?5:4;drawFrame('gatto',gatMira()?7:f,1925,gatMira()?606:632,scaleAt(ROOMS.colosseo,632,1925),gatGuarda(false))}});
   list.push({y:640,d:()=>ctx.drawImage(IMG.scatola_m,1810,560)});
 }
 const MAGA_CUT=660;
@@ -1742,14 +1742,21 @@ async function usaSuMaga(i){
   return false}
 /* E09/E11: lo specchietto porta il gatto, un salto alla volta, da un rialzo all'altro fino al tombino.
    Lo specchietto resta selezionato tra un tocco e l'altro; il gatto si acquatta, muove il sedere e salta sulla lucetta. */
-function gatSalta(dest){const g=GEN,x0=GAT.x,y0=GAT.y,d0=GAT.d||GAT.y,[x1,y1]=GPOS[dest],d1=GDEP[dest]||y1,k=DEV.fast?3:1,dir=x1<x0?-1:1;
-  const rise=y0-y1>100,drop=y1-y0>100;
+function gatSalta(dest){const g=GEN,fromBox=gatSt()==='scatola',[x1,y1]=GPOS[dest],d1=GDEP[dest]||y1,k=DEV.fast?3:1;let x0=GAT.x,y0=GAT.y,d0=GAT.d||GAT.y,dir=x1<x0?-1:1;
+  let rise=y0-y1>100,drop=y1-y0>100;
   /* anima per ms (accelerato dal dev) chiamando fn(u) con u da 0 a 1 */
   const anim=(ms,fn)=>new Promise(res=>{const t0=T,m=ms/k,st=()=>{if(g!==GEN)return;const u=Math.min(1,(T-t0)/m);fn(u);if(u>=1){res();return}requestAnimationFrame(st)};st()});
   /* si abbassa e muove il sedere (fotogrammi 0-1) guardando verso la meta */
   const prepara=async ms=>{GAT.anim=null;GAT.flip=dir<0;await anim(ms,u=>{GAT.j={f:Math.floor(u*ms/170)%2}})};
   return(async()=>{
     GAT.flip=dir<0;
+    if(fromBox){
+      /* esce dalla scatola con un balzo sopra il bordo sinistro (dietro il davanti della scatola, poi davanti), atterra a terra */
+      await prepara(700);if(g!==GEN)return;
+      const lx=1770,ly=684;GAT.j={f:2};
+      await anim(750,u=>{GAT.x=x0+(lx-x0)*u;GAT.y=y0+(ly-y0)*u-110*Math.sin(Math.PI*u);GAT.d=u<.45?632:760});
+      GAT.x=lx;GAT.y=ly;GAT.d=0;GAT.j={f:3};await anim(300,()=>{});if(g!==GEN)return;
+      GAT.j=null;x0=lx;y0=ly;d0=ly;dir=x1<x0?-1:1;rise=y0-y1>100;drop=false}
     if(rise){
       /* cammina fino a poco prima del rialzo, si prepara, poi salta in su */
       const sx=x1-dir*55;if(Math.abs(sx-x0)>10)await gatWalk(sx,y0,Math.abs(sx-x0)*7);if(g!==GEN)return;
@@ -1795,7 +1802,7 @@ async function specchioPunta(dest){
     if(dest==='tombino'&&!S.f.remoSu){LUCE.x=REMO.x+6;LUCE.y=REMO.y-8;await wait(300);await say(P,'La luce finisce dritta sul sandalo di Remo. Il gatto non salta su un piede di gladiatore.');await sayRemo('Ahó, che me stai a fa\' la pedicure?');return}
     if(S.f.gAiuto){S.f.gAiuto=false;await say(P,'La mano mi scappa da sola: la lucetta va dove il gatto sta guardando.')}
     /* passo giusto */
-    if(cur===0){GAT.peek=T+900;await wait(700);GAT.peek=0;const[sx,sy]=GPOS.scatola;GAT.x=sx;GAT.y=sy;GAT.d=0}
+    if(cur===0){GAT.x=1925;GAT.y=632;GAT.d=632;GAT.j={f:0}}
     gatMiao(1);
     if(dest==='muro2'){GAT.pose=null;await gatWalk(GPOS.muro2[0],GPOS.muro2[1],DEV.fast?600:1700);GAT.d=GDEP.muro2}
     else await gatSalta(dest);
