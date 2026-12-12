@@ -35,9 +35,10 @@ html,body{overflow:hidden}
 .gw{width:min(100%,calc((100svh - 104px)*1.7917 + 28px));display:grid;gap:6px}
 body.mapfull .side{display:none}
 body.mapfull .app{grid-template-columns:minmax(0,1fr)}
-#mapclose{display:none;position:absolute;left:12px;top:10px;z-index:5;min-height:36px;padding:0 16px;font-size:20px;font-weight:700;color:#ffe3a1;background:#4a2c16;border:3px solid;border-color:#9a6a3c #2a1508 #2a1508 #9a6a3c;text-shadow:2px 2px 0 #120802;cursor:pointer}
+#mapclose,#mapnote{display:none;position:absolute;left:12px;top:10px;z-index:5;min-height:36px;padding:0 16px;font-size:20px;font-weight:700;color:#ffe3a1;background:#4a2c16;border:3px solid;border-color:#9a6a3c #2a1508 #2a1508 #9a6a3c;text-shadow:2px 2px 0 #120802;cursor:pointer}
 #mapclose:hover{color:#fff}
-body.mapfull #mapclose{display:block}
+body.mapfull #mapclose,body.mapfull #mapnote{display:block}
+#mapnote{top:54px}
 .frame{padding:8px;background:#4a2c16 url(img/wood.webp) 0 0/160px;border:6px solid;border-color:#9a6a3c #2a1508 #2a1508 #9a6a3c;box-shadow:0 0 0 3px #120802}
 .stage{position:relative;aspect-ratio:1376/768;background:#000;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #cv{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair;-webkit-touch-callout:none}
@@ -90,7 +91,7 @@ body.mapfull #mapclose{display:block}
 <div class="frame">
 <div class="stage" id="stage">
 <canvas id="cv" width="1376" height="768" aria-label="Scena di gioco"></canvas>
-<button id="mapclose" type="button">✕ Chiudi mappa</button>
+<button id="mapclose" type="button">✕ Chiudi mappa</button><button id="mapnote" type="button">Taccuino</button>
 <div id="amb" hidden></div>
 <div id="talk" hidden></div>
 <div class="clock" id="clock">DOM 12:28</div>
@@ -220,7 +221,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 13:32</div>
+<div id="ver">v. 12/12/2026 13:33</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -2861,6 +2862,7 @@ function confirmBtn(b,label,ask,fn){if(b.dataset.c){b.dataset.c='';b.textContent
 function openNotes(){$('notebtn').classList.remove('new');
   $('notelist').innerHTML=NOTE.map(id=>{const n=NOTES.find(x=>x[0]===id);return n?'<li>'+n[2]+'</li>':''}).join('')||'<li class="none">Ancora niente. Ma la giornata è lunga.</li>';
   const b=$('newgame');b.dataset.c='';b.textContent='Nuova partita';$('notesov').hidden=false}
+$('mapnote').addEventListener('click',()=>{if($('loadov').hidden&&$('startov').hidden)openNotes()});
 $('notebtn').addEventListener('click',()=>{if($('loadov').hidden&&$('startov').hidden)openNotes()});
 $('notesx').addEventListener('click',()=>{$('notesov').hidden=true});
 $('newgame').addEventListener('click',e=>confirmBtn(e.currentTarget,'Nuova partita','Sicuro? Si riparte dal risveglio',newGame));
