@@ -1,0 +1,9 @@
+.DS_Store
+test/
+site/
+out/
+node_modules/
+__pycache__/
+*.pyc
+.env
+_import.zip

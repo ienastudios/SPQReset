@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git config --global:*)",
+      "Bash(git config --system:*)"
+    ]
+  }
+}
