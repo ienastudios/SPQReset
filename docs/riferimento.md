@@ -102,3 +102,6 @@ Nota (12 dic): scritto quando il gioco viveva nell'artifact di claude.ai. I perc
 - Diritti: niente nomi reali di squadre o marche, niente canzoni protette; eccezione voluta da Fabio: il nome "Monkey Island" sul cabinato (grafica originale).
 - Salvataggio automatico + taccuino; più avanti un codice di salvataggio stile anni '90.
 - **Loop (proposta)**: taccuino che resta tra i giri; oggetti che tornano al loro posto; orologio che avanza; bacheca della notte.
+
+## Mappa (12 dic 2026)
+- Un solo disegno `img/mappa.webp` (1376×768, con Navona dipinta). Hotspot nella stanza `mappa`; `MAPL` = nome + segnalino dei luoghi raggiungibili (tutti scritti); `MAPFOG` = nuvole pixelate (disegnate col codice) sulle zone ancora da scoprire, ognuna con la sua condizione `on`. Per sbloccare un luogo: hotspot + riga in `MAPL` + togliere/condizionare la nuvola. Per allargare la mappa serve disegnare altre zone con Nano Banana (si allarga a destra/in alto).

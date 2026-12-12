@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 13:00</div>
+<div id="ver">v. 12/12/2026 13:26</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -334,11 +334,13 @@ const ROOMS={
     {id:'motorino',n:'motorino',r:[1075,425,295,220],w:[1040,690],look:'Un motorino col cavalletto fatto di mattoni. Tecnologia romana.',take:()=>say(P,'Meglio di no. Ho già abbastanza guai.')}
   ]},
   mappa:{name:'Mappa di Roma',bg:'mappa',map:true,spd:.75,floor:[30,30,1346,738],sc:[.14,.14],hot:[
+    {id:'m_nebbia1',n:'???',r:[0,0,500,330],def:'vai',look:'Lì è tutto nelle nuvole. Prima devo scoprire altro.',go:()=>say(P,'Lì è tutto nelle nuvole. Prima devo scoprire altro.')},
+    {id:'m_nebbia2',n:'???',r:[640,125,280,205],def:'vai',show:()=>!S.f.e12,look:'Una nuvola. Là sotto non vedo niente.',go:()=>say(P,'Una nuvola. Là sotto non vedo niente.')},
     {id:'m_sisto',n:'Ponte Sisto',r:[412,300,460,285],node:'sisto',def:'vai',look:'Ponte Sisto, con l\'occhialone in mezzo. Dicono che se l\'acqua arriva lì, Roma va sott\'acqua.',go:()=>leaveMap('approdo',[640,700])},
     {id:'m_bar',n:'Bar Sottosopra',r:[180,465,180,125],node:'bar',def:'vai',look:'La scalinata. Su c\'è Piazza Trilussa. E il Bar Sottosopra.',go:async()=>{tick(8);await goBar()}},
     {id:'m_colosseo',n:'Colosseo',r:[1010,120,275,165],node:'colosseo',def:'vai',look:()=>S.f.fotoPresa?'Il Colosseo. Lì ieri sera c\'ero io, un gladiatore... e lei.':'Il Colosseo. Ci passano tutti, prima o poi. Io per ora non ho un motivo.',go:()=>goColosseo()},
-    {id:'m_navona',n:'Piazza Navona',r:[640,170,240,150],node:'navona',def:'vai',show:()=>!!S.f.e12,look:'Piazza Navona. Arturo fa i suoi spettacoli lì. Con il mio lampeggiante, probabilmente.',go:()=>goNavona()},
-    {id:'m_eur',n:'???',r:[1110,395,266,310],node:'eur',def:'vai',look:'Lì non so ancora come arrivarci. Né perché dovrei.',go:()=>say(P,'Lì non so ancora come arrivarci. Né perché dovrei.')}
+    {id:'m_navona',n:'Piazza Navona',r:[660,125,265,205],node:'navona',def:'vai',show:()=>!!S.f.e12,look:'Piazza Navona. Arturo fa i suoi spettacoli lì. Con il mio lampeggiante, probabilmente.',go:()=>goNavona()},
+    {id:'m_eur',n:'???',r:[1085,400,291,310],node:'eur',def:'vai',look:'Una nuvola viola. Lì non so ancora come arrivarci. Né perché dovrei.',go:()=>say(P,'Lì non so ancora come arrivarci. Né perché dovrei.')}
   ]},
   timon:{name:'Timoneria',bg:'timon',w:2325,floor:[120,590,1345,765],near:[975,2.05],walk:[[120,590,300,765],[120,642,1345,765]],sc:[1.15,1.42],capt:true,hot:[
     {id:'portap',n:'porta del ponte',r:[90,40,170,680],w:[230,690],def:'vai',exit:'ponte',to:[1110,690],look:'Di là si torna sul ponte.'},
@@ -1180,6 +1182,28 @@ const SAYS=new Set(['Permesso.','Ciao.','Ehi, senti...','Posso chiederti una cos
 
 const MAPN={navona:[760,250],bar:[300,578],sisto:[468,548],ponteW:[448,336],ponteE:[858,336],prato:[1040,462],eur:[1205,668],colosseo:[1040,288]};
 const MAPE={bar:['sisto'],sisto:['bar','ponteW'],ponteW:['sisto','ponteE'],ponteE:['ponteW','prato','colosseo','navona'],navona:['ponteE'],colosseo:['ponteE'],prato:['ponteE','eur'],eur:['prato']};
+/* mappa: nomi sui luoghi raggiungibili (MAPL) e nuvole sulle zone ancora da scoprire (MAPFOG).
+   Per sbloccare un luogo: aggiungere l'hotspot nella stanza 'mappa', una riga in MAPL, e togliere/condizionare la nuvola. */
+const MAPL=[{h:'m_bar',m:[300,578],l:[300,538]},{h:'m_sisto',m:[468,548],l:[468,506]},{h:'m_colosseo',m:[1148,308],l:[1148,346]},{h:'m_navona',m:[790,232],l:[790,116]}];
+const MAPFOG=[{c:[245,165],rx:265,ry:170,on:()=>true},{c:[792,228],rx:150,ry:110,on:()=>!S.f.e12},{c:[1245,570],rx:165,ry:180,on:()=>true}];
+let FOGC=null;
+function drawMapOverlay(){
+  if(!FOGC){FOGC=document.createElement('canvas');FOGC.width=Math.round(W/8);FOGC.height=Math.round(H/8)}
+  const f=FOGC.getContext('2d',{willReadFrequently:true}),k=1/8;f.clearRect(0,0,FOGC.width,FOGC.height);
+  for(const p of MAPFOG){if(!p.on())continue;
+    for(let i=0;i<10;i++){const a=i*2.39+p.c[0],dx=Math.cos(a+T/(9000+i*500)*(i%2?1:-1))*p.rx*.6,dy=Math.sin(a*1.3+T/(11000+i*400))*p.ry*.5;
+      const x=(p.c[0]+dx)*k,y=(p.c[1]+dy)*k,r=Math.min(p.rx,p.ry)*(.8+.25*((i*7)%5)/5)*k,g=f.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,'rgba(238,230,252,.55)');g.addColorStop(.6,'rgba(214,204,240,.4)');g.addColorStop(1,'rgba(200,190,235,0)');f.fillStyle=g;f.beginPath();f.arc(x,y,r,0,7);f.fill()}}
+  {const im=f.getImageData(0,0,FOGC.width,FOGC.height),d=im.data;const fw=FOGC.width;for(let i=0;i<d.length;i+=4){const q=i>>2,px=q%fw,py=(q/fw)|0,a=d[i+3]+(((px*73+py*179)%11)-5)*5+(py/FOGC.height-.5)*-30;if(a<85){d[i+3]=0;continue}const c=a>235?[246,241,255]:a>190?[226,217,248]:a>140?[203,191,236]:[176,163,216];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}f.putImageData(im,0,0)}
+  ctx.drawImage(FOGC,0,0,W,H);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  const lab=(t,x,y,col)=>{ctx.font='600 30px "Jersey 15",monospace';ctx.lineWidth=7;ctx.strokeStyle='#2a1608';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)};
+  for(const p of MAPFOG)if(p.on())lab('???',p.c[0],p.c[1],'#5b4a8c');
+  const pul=1+.25*Math.sin(T/260);
+  for(const l of MAPL){const h=ROOMS.mappa.hot.find(x=>x.id===l.h);if(!h||(h.show&&!h.show()))continue;
+    ctx.fillStyle='#7a3b00';ctx.beginPath();ctx.arc(l.m[0],l.m[1],11*pul,0,7);ctx.fill();ctx.fillStyle=hoverH&&hoverH===h?'#fff1c2':'#ffd34a';ctx.beginPath();ctx.arc(l.m[0],l.m[1],7*pul,0,7);ctx.fill();
+    lab(h.n,l.l[0],l.l[1],hoverH&&hoverH===h?'#fff1c2':'#ffffff')}
+}
 function mapPath(a,b){const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of MAPE[n])if(!(m in prev)){prev[m]=n;q.push(m)}}const out=[];for(let n=b;n;n=prev[n])out.unshift(n);return out}
 async function mapRoute(t){const from=S.mapNode||'sisto';for(const n of mapPath(from,t).slice(1)){await walkTo(...MAPN[n]);S.mapNode=n}S.mapNode=t}
 /* ---------- Capitolo 3: il Colosseo («La caduta dell'Impero») ---------- */
@@ -1210,7 +1234,7 @@ const sayFun=t=>sayAs(t,COL3.fun,FUN,FUN),sayVen=t=>sayAs(t,COL3.ven,VEN,VEN),sa
 const sayTur=(a,t)=>sayAs(t,COL3.tur,a,a);
 /* Remo seduto sul piedistallo: il sedere sul piano (888,482), le gambe che penzolano davanti */
 const SIT_S=.764,SIT_P=[935,566];
-const remoVersoP=()=>REMO.talk||REMO.lookP||(busy&&ACT_H&&ACT_H.id==='remo');
+const remoVersoP=()=>!REMO.lookT&&(REMO.talk||REMO.lookP||(busy&&ACT_H&&ACT_H.id==='remo'));
 const remoS=()=>S.f.remoSu?scaleAt(ROOMS.colosseo,588):scaleAt(ROOMS.colosseo,Math.max(600,REMO.y));
 /* dove sta il gatto: scatola (sotto il banco) → fuori → passaggio → muretto → tombino */
 const GPOS={scatola:[1915,646],muro1:[1560,452],cartellone:[1334,233],tombino:[790,660]};
@@ -1229,7 +1253,7 @@ let CLICK_XY=null;
 const PIC={anim:null,x:1334,y:233},PIC_K=1.6;/* il piccione sta sulla cima del cartellone, un po' più grande */
 const gatSt=()=>S.f.gatto==='muro2'?'muro1':GORD.includes(S.f.gatto)?S.f.gatto:'scatola';/* muro2 non esiste più (vecchi salvataggi) */
 function gatReset(){const st=gatSt(),[x,y]=GPOS[st];Object.assign(GAT,{x,y,d:GDEP[st]||0,j:null,anim:null,pose:null,flip:false,peek:0});PIC.anim=null}
-function remoReset(){Object.assign(REMO,S.f.remoSu?{x:888,y:470}:{x:790,y:662});REMO.pose=null;REMO.talk=false;REMO.shoot=0}
+function remoReset(){Object.assign(REMO,S.f.remoSu?{x:888,y:470}:{x:790,y:662});REMO.pose=null;REMO.talk=false;REMO.lookT=false;REMO.shoot=0}
 /* la luce dello specchietto: chiazza sul selciato */
 const LUCE={on:false,x:0,y:0,t0:0};
 /* cartello del pannello LED (dentro uno schermo: lo scrive il codice) */
@@ -1526,7 +1550,7 @@ async function goColosseo(){
   try{await introRemo()}finally{busy=false;upLine()}
 }
 async function introRemo(){
-  remoReset();gatReset();camX=0;REMO.lookP=false;
+  remoReset();gatReset();camX=0;REMO.lookP=false;REMO.lookT=false;
   await say(P,'Il Colosseo. Lì ieri sera c\'ero io, un gladiatore... e lei.');
   await walkTo(1000,705);P.face=-1;
   LEI.pose=0;await sayTur(LEI,'Hai! Hai!');LUI.pose=0;shutter();await wait(500);
@@ -1623,11 +1647,11 @@ async function telLook(){
 }
 /* l'indizio della spada: i turisti non capiscono l'italiano, quindi deve spostarsi Remo */
 async function spadaGag(){
-  P.face=1;REMO.lookP=false;REMO.pose=4;await sayRemo('Ahó! Fate \'n passo indietro! Nun me pijate la spada!');
+  P.face=1;REMO.lookP=false;REMO.lookT=true;REMO.pose=4;await sayRemo('Ahó! Fate \'n passo indietro! Nun me pijate la spada!');
   LUI.pose=2;await wait(300);await sayTur(LUI,'*sorriso e piccolo inchino*');
   REMO.pose=3;await sayRemo('IN-DIE-TRO! Capito? Back! Arretro!');
   LEI.pose=2;await sayTur(LEI,'Sumimasen... *pollice in su*');LUI.pose=null;LEI.pose=null;
-  REMO.pose=null;await sayRemo('Niente. Nun capischeno.');
+  REMO.pose=null;await sayRemo('Niente. Nun capischeno.');REMO.lookT=false;
   await say(P,'Loro non si spostano perché non capiscono. Quindi deve spostarsi Remo: un passo indietro... tipo su quel piedistallo.');
 }
 async function turTalk(){
@@ -2508,7 +2532,7 @@ function draw(){
   if(S.room==='vicolo')glaCheck();
   if(CUT){CUT();return}
   ctx.save();if(CAMF.z>1.001){ctx.translate(W/2,CAMF.y);ctx.scale(CAMF.z,CAMF.z);ctx.translate(-W/2,-CAMF.y)}ctx.translate(-Math.round(camX),0);
-  ctx.drawImage(IMG[r.bg],0,0,r.w||W,H);
+  ctx.drawImage(IMG[r.bg],0,0,r.w||W,H);if(r.map)drawMapOverlay();
   if(S.room==='vicolo'&&S.f.armAperto){const v=IMG[S.f.olioPreso?'vicolo_v':'vicolo_a'];if(v)ctx.drawImage(v,VIC_V[0],VIC_V[1])}
   if(S.room==='timon')envRock();
   if(S.room==='cabina'){const cx=692,cy=227,ox=3*Math.sin(T/2300),oy=4*Math.sin(T/1700),ang=.022*Math.sin(T/1700+.6);
@@ -2941,7 +2965,7 @@ function start(d){
         $('startov').hidden=false}
       else if(S.f.intro){S.f.sveglio=true;if(S.f.mappa)unlockMap(false)}else $('startov').hidden=false;
       checkNotes(true);
-      last=performance.now();requestAnimationFrame(frame)}};im.src='img/'+f+'.webp';IMG[f]=im});
+      last=performance.now();requestAnimationFrame(frame)}};im.src='img/'+f+'.webp'+(f==='mappa'?'?v=2':'');IMG[f]=im});
 }
 window.__spq={dist:()=>[DIST.on,Math.round(DIST.next),Math.round(T),C.angry],cam:()=>camX,room:()=>S.room,match:()=>AU.match?[AU.match.paused,+AU.match.currentTime.toFixed(1),RADIO.phase]:null};
 window.claude?.hot?.snapshot?.(()=>S);
