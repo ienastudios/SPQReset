@@ -1900,7 +1900,7 @@ async function e12Dialogo(){
 }
 async function galChiudi(){const[r,p]=GAL.back||['colosseo',[640,712]];await goRoom(r,p);if(r==='colosseo')P.face=-1;
   /* battuta sarcastica a fine foto: una la prima volta, un'altra la seconda (poi si alternano) */
-  if(r==='colosseo'){const n=S.f.galN=(S.f.galN||0)+1;await sp(['Ricapitolando: ho regalato un lampeggiante della polizia a un gladiatore. E non ricordo dove l\'ho preso.','Rivedendole: una serata così riesce solo a chi ha smesso di contare i bicchieri.'][(n-1)%2])}}
+  if(r==='colosseo'){const n=S.f.galN=(S.f.galN||0)+1;await sp(['Un lampeggiante della polizia regalato a un gladiatore. Ieri sera ero in stato di grazia.','Quattro foto, e in tutte e quattro sorrido come uno che ha appena fatto qualcosa di intelligente.'][(n-1)%2])}}
 /* ---------- ufficio comunale ---------- */
 async function prendiNumero(){
   if(S.f.numPreso){await say(P,S.f.pratica?'Un altro numero? Il mio l\'ho già usato.':'Ce l\'ho già. Il 404.');return}
