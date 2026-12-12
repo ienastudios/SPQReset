@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:54</div>
+<div id="ver">v. 12/12/2026 01:56</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1213,9 +1213,9 @@ const SIT_S=.764,SIT_P=[935,566];
 const remoVersoP=()=>REMO.talk||REMO.lookP||(busy&&ACT_H&&ACT_H.id==='remo');
 const remoS=()=>S.f.remoSu?scaleAt(ROOMS.colosseo,588):scaleAt(ROOMS.colosseo,Math.max(600,REMO.y));
 /* dove sta il gatto: scatola (sotto il banco) → fuori → passaggio → muretto → tombino */
-const GPOS={scatola:[1915,646],muro1:[1650,452],muro2:[1510,452],cartellone:[1334,233],tombino:[790,660]};
-const GDEP={muro1:575,muro2:575,cartellone:592};/* profondità (piede del rialzo) per scala e ordine di disegno */
-const GORD=['scatola','muro1','muro2','cartellone','tombino'];
+const GPOS={scatola:[1915,646],muro1:[1560,452],cartellone:[1334,233],tombino:[790,660]};
+const GDEP={muro1:575,cartellone:592};/* profondità (piede del rialzo) per scala e ordine di disegno */
+const GORD=['scatola','muro1','cartellone','tombino'];
 /* aiuto: prossimo rialzo e verso in cui il gatto guarda quando si ha lo specchietto in mano */
 function gatNext(){const i=GORD.indexOf(gatSt());return i>=0&&i<GORD.length-1?GORD[i+1]:null}
 /* con lo specchietto in mano il gatto si abbassa e guarda di lato verso il prossimo punto (fotogramma 7) */
@@ -1225,7 +1225,7 @@ function gatGuarda(f){const n=gatNext();if(!(sel==='specchio'||MIRA)||!n||!S.f.m
 const gatS=()=>scaleAt(ROOMS.colosseo,GAT.d||GAT.y,GAT.x);
 let CLICK_XY=null;
 const PIC={anim:null,x:1334,y:233},PIC_K=1.6;/* il piccione sta sulla cima del cartellone, un po' più grande */
-const gatSt=()=>GORD.includes(S.f.gatto)?S.f.gatto:'scatola';
+const gatSt=()=>S.f.gatto==='muro2'?'muro1':GORD.includes(S.f.gatto)?S.f.gatto:'scatola';/* muro2 non esiste più (vecchi salvataggi) */
 function gatReset(){const st=gatSt(),[x,y]=GPOS[st];Object.assign(GAT,{x,y,d:GDEP[st]||0,j:null,anim:null,pose:null,flip:false,peek:0});PIC.anim=null}
 function remoReset(){Object.assign(REMO,S.f.remoSu?{x:888,y:470}:{x:790,y:662});REMO.pose=null;REMO.talk=false;REMO.shoot=0}
 /* la luce dello specchietto: chiazza sul selciato */
@@ -1395,7 +1395,7 @@ Object.assign(ROOMS,{
     /* luce dello specchietto: zone del selciato, attive solo con lo specchietto in mano */
     {id:'verso_bar',n:'verso il bar',r:[0,470,46,298],w:[45,708],def:'vai',exit:'bar_fuori',to:[170,622],look:'Di là, a piedi, si torna al vicolo del Bar Sottosopra.'},
     {id:'luce_selciato',n:'selciato',r:[640,560,1420,208],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta('selciato');return true}}},
-    {id:'luce_muro',n:'muretto',r:[1420,390,300,110],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta(CLICK_XY&&CLICK_XY[0]>1445?'muro1':'muro2');return true}}},
+    {id:'luce_muro',n:'muretto',r:[1420,390,300,110],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta('muro1');return true}}},
     {id:'luce_transenna',n:'transenna',r:[960,425,215,95],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await say(P,'Il gatto guarda la transenna. Troppo stretta per sedercisi: lui ha un certo peso.');return true}}},
     {id:'luce_cartellone',n:'cartellone',r:[1250,192,160,280],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta('cartellone');return true}}},
     {id:'luce_tombino',n:'tombino',r:[685,615,215,75],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta('tombino');return true}}},
@@ -1792,14 +1792,13 @@ function gatSalta(dest){const g=GEN,fromBox=gatSt()==='scatola',[x1,y1]=GPOS[des
     GAT.x=x1;GAT.y=y1;GAT.d=GDEP[dest]||0;GAT.j=null;GAT.flip=false;GAT.anim=null})()}
 function picVola(x0,y0,x1,y1,ms,flip){const g=GEN,t0=T,m=DEV.fast?ms/3:ms;PIC.anim={flip};
   return new Promise(res=>{const st=()=>{if(g!==GEN)return;const u=Math.min(1,(T-t0)/m);PIC.x=x0+(x1-x0)*u;PIC.y=y0+(y1-y0)*u-30*Math.sin(Math.PI*u);if(u>=1){PIC.anim=null;res();return}requestAnimationFrame(st)};st()})}
-const GHINT={scatola:'Il gatto, dalla scatola, sbircia il muretto lì accanto.',muro1:'Il gatto guarda lungo il muretto, a sinistra, verso il cartellone.',muro2:'Il gatto guarda in alto: la cima del cartellone, lì sopra.',cartellone:'Il gatto guarda giù, in basso a sinistra, verso il tombino.'};
+const GHINT={scatola:'Il gatto, dalla scatola, sbircia il muretto lì accanto.',muro1:'Il gatto guarda in alto: la cima del cartellone, lì sopra.',cartellone:'Il gatto guarda giù, in basso a sinistra, verso il tombino.'};
 async function specchioPunta(dest){
   MIRA=true;
   const xy=CLICK_XY||GPOS[dest]||[P.x,P.y];CLICK_XY=null;
   /* calamita: un clic vicino al prossimo rialzo vale come quel rialzo */
   {const n=gatNext();if(n&&dest!=='piccione'&&S.f.missione){
     if(S.f.gStep!==gatSt()){S.f.gStep=gatSt();S.f.gFail=0}
-    if((dest==='muro1'||dest==='muro2')&&(n==='muro1'||n==='muro2'))dest=n;
     if(dest!==n&&Math.hypot((xy[0]-GPOS[n][0])*.8,xy[1]-GPOS[n][1])<130)dest=n;
     if(dest===n)S.f.gFail=0;
     else{S.f.gFail=(S.f.gFail||0)+1;if(S.f.gFail>=3){GLINT.on=true;GLINT.t0=T;GLINT.step=gatSt();GLINT.x=GPOS[n][0];GLINT.y=GPOS[n][1]-8}}}}
@@ -1824,13 +1823,12 @@ async function specchioPunta(dest){
     /* passo giusto */
     if(cur===0){GAT.x=1925;GAT.y=632;GAT.d=632;GAT.j={f:0}}
     gatMiao(1);
-    if(dest==='muro2'){GAT.pose=null;await gatWalk(GPOS.muro2[0],GPOS.muro2[1],DEV.fast?600:1700);GAT.d=GDEP.muro2}
-    else await gatSalta(dest);
+    await gatSalta(dest);
     S.f.gatto=dest;LUCE.on=false;GAT.pose=7;await wait(400);GAT.pose=null;
     if(dest==='tombino'){P.pose=null;await nuovoMonumento();return}
-    const L={muro1:'Esce! Un balzo, ed è sul muretto. Da lassù guarda la lucetta come un generale.',muro2:'Percorre il muretto in passerella. Senza fretta: il pubblico è suo.',cartellone:'Su, in cima al cartellone. Adesso è lui il monumento più alto della piazza.'};
+    const L={muro1:'Esce! Un balzo, ed è sul muretto. Da lassù guarda la lucetta come un generale.',cartellone:'Su, in cima al cartellone. Adesso è lui il monumento più alto della piazza.'};
     P.pose=null;await say(P,L[dest]);render();
-    if(dest==='muro2'&&!S.f.piccione){S.f.piccione='su';playS('piccioni',.8,panX(PIC.x));await picVola(900,60,1334,233,1300,false);PIC.x=1334;PIC.y=233;
+    if(dest==='muro1'&&!S.f.piccione){S.f.piccione='su';playS('piccioni',.8,panX(PIC.x));await picVola(900,60,1334,233,1300,false);PIC.x=1334;PIC.y=233;
       await say(P,'Un piccione atterra in cima al cartellone. Il gatto si irrigidisce.')}
   }finally{MIRA=false;LUCE.on=false;P.pose=null;
     if(S.room==='colosseo'&&has('specchio')&&gatSt()!=='tombino'){setVerb('usa');sel='specchio';renderInv();upLine()}}
