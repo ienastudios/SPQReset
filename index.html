@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 02:28</div>
+<div id="ver">v. 12/12/2026 02:29</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1900,7 +1900,7 @@ async function e12Dialogo(){
 }
 async function galChiudi(){const[r,p]=GAL.back||['colosseo',[640,712]];await goRoom(r,p);if(r==='colosseo')P.face=-1;
   /* battuta sarcastica a fine foto: una la prima volta, un'altra la seconda (poi si alternano) */
-  if(r==='colosseo'){const n=S.f.galN=(S.f.galN||0)+1;await sp(['Bene. Sembro il sopravvissuto di una sagra. E sorrido pure.','Rivedendole: una serata così riesce solo a chi ha smesso di contare i bicchieri.'][(n-1)%2])}}
+  if(r==='colosseo'){const n=S.f.galN=(S.f.galN||0)+1;await sp(['Ricapitolando: ho regalato un lampeggiante della polizia a un gladiatore. E non ricordo dove l\'ho preso.','Rivedendole: una serata così riesce solo a chi ha smesso di contare i bicchieri.'][(n-1)%2])}}
 /* ---------- ufficio comunale ---------- */
 async function prendiNumero(){
   if(S.f.numPreso){await say(P,S.f.pratica?'Un altro numero? Il mio l\'ho già usato.':'Ce l\'ho già. Il 404.');return}
