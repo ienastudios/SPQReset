@@ -221,7 +221,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 13:37</div>
+<div id="ver">v. 12/12/2026 13:43</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -346,8 +346,8 @@ const ROOMS={
     {id:'m_sisto',n:'Ponte Sisto',r:[412,300,460,285],node:'sisto',def:'vai',look:'Ponte Sisto, con l\'occhialone in mezzo. Dicono che se l\'acqua arriva lì, Roma va sott\'acqua.',go:()=>leaveMap('approdo',[640,700])},
     {id:'m_bar',n:'Bar Sottosopra',r:[180,465,180,125],node:'bar',def:'vai',look:'La scalinata. Su c\'è Piazza Trilussa. E il Bar Sottosopra.',go:async()=>{tick(8);await goBar()}},
     {id:'m_colosseo',n:'Colosseo',r:[1010,120,275,165],node:'colosseo',def:'vai',look:()=>S.f.fotoPresa?'Il Colosseo. Lì ieri sera c\'ero io, un gladiatore... e lei.':'Il Colosseo. Ci passano tutti, prima o poi. Io per ora non ho un motivo.',go:()=>goColosseo()},
-    {id:'m_negozio',n:'Negozio di souvenir',r:[1180,345,120,60],node:'negozio',def:'vai',show:()=>!!S.f.cap3,look:'La stradina col negozio di souvenir, dietro il Colosseo.',go:()=>leaveMap('fuori_negozio',[250,700])},
-    {id:'m_ufficio',n:'Ufficio comunale',r:[1265,262,105,75],node:'ufficio',def:'vai',show:()=>!!S.f.cap3,look:'Gli uffici del Comune. Si arriva dalla strada accanto al Colosseo.',go:()=>leaveMap('fuori_ufficio',[110,700])},
+    {id:'m_negozio',n:'Negozio di souvenir',r:[925,370,140,100],node:'negozio',def:'vai',show:()=>!!S.f.cap3,look:'La stradina col negozio di souvenir, dietro il Colosseo.',go:()=>leaveMap('fuori_negozio',[250,700])},
+    {id:'m_ufficio',n:'Ufficio comunale',r:[1120,320,150,100],node:'ufficio',def:'vai',show:()=>!!S.f.cap3,look:'Gli uffici del Comune. Si arriva dalla strada accanto al Colosseo.',go:()=>leaveMap('fuori_ufficio',[110,700])},
     {id:'m_navona',n:'Piazza Navona',r:[660,125,265,205],node:'navona',def:'vai',show:()=>!!S.f.e12,look:'Piazza Navona. Arturo fa i suoi spettacoli lì. Con il mio lampeggiante, probabilmente.',go:()=>goNavona()},
     {id:'m_eur',n:'???',r:[1085,400,291,310],node:'eur',def:'vai',look:'Una nuvola viola. Lì non so ancora come arrivarci. Né perché dovrei.',go:()=>say(P,'Lì non so ancora come arrivarci. Né perché dovrei.')}
   ]},
@@ -1189,11 +1189,11 @@ async function knock(){SFX.tunk();await wait(160);SFX.tunk();const i=S.f.bussa=(
 /* battute dette ad alta voce che non hanno ancora una voce registrata */
 const SAYS=new Set(['Permesso.','Ciao.','Ehi, senti...','Posso chiederti una cosa?','Buongiorno.','Scusa...','Salve.','Mi scusi...','Posso disturbarla?','Salve, di nuovo.','Posso disturbarla un attimo?','Scusi, un\'altra cosa...','Sto cercando una persona. Mi dai una mano?','Come si chiama?','Ieri sera mi hai visto?','Mi aiuti adesso?','Il jukebox si è piantato sul lato B.','Che trucco aveva?','Un gettone. Grazie.','Senti... il cabinato si è bloccato. Me lo ripari?','S\'era incastrato pure ieri?','Una ragazza? Stava qui con me?','Ieri sera... com\'era lei?','Tiè. Stavano sotto la sedia.','Senti, ieri sera ero qui?','Scusi...','Una domanda...','Mi sente?','No, grazie. Per ora.']);
 
-const MAPN={navona:[760,250],bar:[300,578],sisto:[468,548],ponteW:[448,336],ponteE:[858,336],prato:[1040,462],eur:[1205,668],colosseo:[1040,288],negozio:[1240,372],ufficio:[1318,300]};
+const MAPN={navona:[772,242],bar:[282,586],sisto:[450,556],ponteW:[448,336],ponteE:[858,336],prato:[1040,462],eur:[1205,668],colosseo:[1128,320],negozio:[978,458],ufficio:[1190,410]};
 const MAPE={bar:['sisto'],sisto:['bar','ponteW'],ponteW:['sisto','ponteE'],ponteE:['ponteW','prato','colosseo','navona'],navona:['ponteE'],colosseo:['ponteE','negozio','ufficio'],negozio:['colosseo'],ufficio:['colosseo'],prato:['ponteE','eur'],eur:['prato']};
 /* mappa: nomi sui luoghi raggiungibili (MAPL) e nuvole sulle zone ancora da scoprire (MAPFOG).
    Per sbloccare un luogo: aggiungere l'hotspot nella stanza 'mappa', una riga in MAPL, e togliere/condizionare la nuvola. */
-const MAPL=[{h:'m_bar',m:[300,578],l:[300,538]},{h:'m_sisto',m:[468,548],l:[468,506]},{h:'m_colosseo',m:[1148,308],l:[1148,346]},{h:'m_negozio',m:[1240,372],l:[1240,396]},{h:'m_ufficio',m:[1310,300],l:[1285,274]},{h:'m_navona',m:[790,232],l:[790,116]}];
+const MAPL=[{h:'m_bar',m:[300,578],l:[300,538]},{h:'m_sisto',m:[468,548],l:[468,506]},{h:'m_colosseo',m:[1148,308],l:[1148,346]},{h:'m_negozio',m:[995,448],l:[995,474]},{h:'m_ufficio',m:[1205,400],l:[1205,426]},{h:'m_navona',m:[790,232],l:[790,116]}];
 const MAPFOG=[{c:[245,165],rx:265,ry:170,on:()=>true},{c:[792,228],rx:150,ry:110,on:()=>!S.f.e12},{c:[1245,615],rx:165,ry:170,on:()=>true}];
 let FOGC=null;
 function drawMapOverlay(){
@@ -2978,7 +2978,7 @@ function start(d){
         $('startov').hidden=false}
       else if(S.f.intro){S.f.sveglio=true;if(S.f.mappa)unlockMap(false)}else $('startov').hidden=false;
       checkNotes(true);
-      last=performance.now();requestAnimationFrame(frame)}};im.src='img/'+f+'.webp'+(f==='mappa'?'?v=2':'');IMG[f]=im});
+      last=performance.now();requestAnimationFrame(frame)}};im.src='img/'+f+'.webp'+(f==='mappa'?'?v=3':'');IMG[f]=im});
 }
 window.__spq={dist:()=>[DIST.on,Math.round(DIST.next),Math.round(T),C.angry],cam:()=>camX,room:()=>S.room,match:()=>AU.match?[AU.match.paused,+AU.match.currentTime.toFixed(1),RADIO.phase]:null};
 window.claude?.hot?.snapshot?.(()=>S);
