@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:31</div>
+<div id="ver">v. 12/12/2026 01:32</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -2241,7 +2241,9 @@ function update(dt){
     if(d<=sp){P.x=tx;P.y=ty;P.path=null;P.wt=0;done()}else{P.x+=dx/d*sp;P.y+=dy/d*sp;if(Math.abs(dx)>1)P.face=dx>0?1:-1;P.wt+=dt;const fi=Math.floor(P.wt/105)%6;if(fi!==P.lf&&(fi===0||fi===3))SFX.step();P.lf=fi}}
   robotTick(dt);radioTick(dt);ambTick(dt);vTick(dt);
   if(S.room==='bar_banco'&&!BM.lock){const tx=Math.max(640,Math.min(800,P.x-120));BM.x+=(tx-BM.x)*Math.min(1,dt/450)}
-  const rw=r.w||W,tx=Math.max(0,Math.min(rw-W,P.x-W/2));camX+= (tx-camX)*Math.min(1,dt/260);if(Math.abs(tx-camX)<.5)camX=tx;
+  const rw=r.w||W;let tx=Math.max(0,Math.min(rw-W,P.x-W/2));
+  /* specchietto in mano: la camera inquadra il gatto e il prossimo punto (e il protagonista, se ci sta) */
+  if(S.room==='colosseo'&&sel==='specchio'&&S.f.missione&&gatNext()&&!busy){const n=GPOS[gatNext()],m=(GAT.x+n[0])/2;tx=Math.max(0,Math.min(rw-W,m-W/2));if(P.x>tx+W-90)tx=Math.min(rw-W,P.x+90-W);if(P.x<tx+90)tx=Math.max(0,P.x-90)}camX+= (tx-camX)*Math.min(1,dt/260);if(Math.abs(tx-camX)<.5)camX=tx;
 }
 function playerFrame(){
   if(P.pose)return P.pose;
