@@ -93,7 +93,7 @@ Punta e clicca alla Monkey Island (3 medaglioni occhio/mano/bocca, inventario, �
 ## Da fare
 - [ ] Ricostruire `snd/voci/c2p.mp3` (vedi sopra)
 - [ ] Ripassare le posizioni «di lato» e gli ingombri (`block`) nelle stanze dei capitoli 1 e 2
-- [ ] Voci del Cap. 2 (comprese «Permesso.», menù, duello, foto) e del Cap. 3 (le voci dei nuovi personaggi le sceglie Fabio)
+- [ ] Voci del Cap. 2 (comprese «Permesso.», menù, duello, foto). Cap. 3: FATTE (12 dic)
 - [ ] Capitolo 4: Piazza Navona, Arturo (foglio approvato `77b0c973-ef53-487b-8786-1da5fb22cbb1`)
 - [ ] Fabio sceglie tra Canzone A e Canzone B (musica Cap. 3); passaggio voci a ElevenLabs v4
 - [ ] Fabio carica il testo originale della storia e l'elenco dei personaggi
