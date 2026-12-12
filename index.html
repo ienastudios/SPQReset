@@ -36,9 +36,9 @@ html,body{overflow:hidden}
 .frame{padding:8px;background:#4a2c16 url(img/wood.webp) 0 0/160px;border:6px solid;border-color:#9a6a3c #2a1508 #2a1508 #9a6a3c;box-shadow:0 0 0 3px #120802}
 .stage{position:relative;aspect-ratio:1376/768;background:#000;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #cv{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair;-webkit-touch-callout:none}
-#talk{position:absolute;transform:translate(-50%,-100%);max-width:62%;text-align:center;font:700 clamp(14px,2vw,26px)/1.15 "Jersey 15",monospace;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;pointer-events:none;text-wrap:balance}
+#talk{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:62%;text-align:center;font:700 clamp(14px,2vw,26px)/1.15 "Jersey 15",monospace;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;pointer-events:none;text-wrap:balance}
 #talk.think{font-style:italic;opacity:.95}
-#amb{position:absolute;transform:translate(-50%,-100%);max-width:44%;text-align:center;font:600 clamp(12px,1.5vw,20px)/1.15 "Jersey 15",monospace;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000;pointer-events:none;opacity:.95}
+#amb{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:44%;text-align:center;font:600 clamp(12px,1.5vw,20px)/1.15 "Jersey 15",monospace;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000;pointer-events:none;opacity:.95}
 .clock{position:absolute;right:8px;top:6px;padding:1px 10px;background:rgba(18,8,2,.8);border:2px solid #9a6a3c;color:var(--gold);font:600 clamp(13px,1.4vw,18px)/1.3 "Jersey 15",monospace;pointer-events:none}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s}
 #fade.on{opacity:1}
@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:56</div>
+<div id="ver">v. 12/12/2026 01:57</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1827,7 +1827,10 @@ async function specchioPunta(dest){
     S.f.gatto=dest;LUCE.on=false;GAT.pose=7;await wait(400);GAT.pose=null;
     if(dest==='tombino'){P.pose=null;await nuovoMonumento();return}
     const L={muro1:'Esce! Un balzo, ed è sul muretto. Da lassù guarda la lucetta come un generale.',cartellone:'Su, in cima al cartellone. Adesso è lui il monumento più alto della piazza.'};
-    P.pose=null;await say(P,L[dest]);render();
+    P.pose=null;
+    /* il protagonista avanza verso il gatto, così resta in scena (e la battuta si legge) */
+    {const px={muro1:1760,cartellone:1560}[dest];if(px&&Math.abs(P.x-px)>50){actWalking=true;walkAbort=false;await walkTo(px,700);actWalking=false;if(walkAbort){walkAbort=false}P.face=-1}}
+    await say(P,L[dest]);render();
     if(dest==='muro1'&&!S.f.piccione){S.f.piccione='su';playS('piccioni',.8,panX(PIC.x));await picVola(900,60,1334,233,1300,false);PIC.x=1334;PIC.y=233;
       await say(P,'Un piccione atterra in cima al cartellone. Il gatto si irrigidisce.')}
   }finally{MIRA=false;LUCE.on=false;P.pose=null;
