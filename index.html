@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:47</div>
+<div id="ver">v. 12/12/2026 01:51</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -231,7 +231,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <script>
 {
 const META={"prot":{"n":8,"cw":158,"ch":390,"ax":82.26},"wake":{"n":4,"cw":270,"ch":389,"ax":116.8},"lying":{"n":2,"cw":643,"ch":221,"ax":197.8},"act":{"n":8,"cw":205,"ch":388,"ax":109.45},"capt":{"n":6,"cw":252,"ch":421,"ax":111.1},"radio":{"n":6,"cw":273,"ch":481,"ax":128.4},"robot":{"n":4,"cw":352,"ch":387,"ax":181.5},"items":{"n":19,"cw":252,"ch":380,"ax":126},"cassetta":{"n":3,"cw":364,"ch":345,"ax":0},"bman":{"n":3,"cw":480,"ch":506,"ax":128},"bman_reach":{"n":1,"cw":496,"ch":506,"ax":370},"rag_sit":{"n":4,"cw":331,"ch":593,"ax":0},"sedia_r":{"n":1,"cw":331,"ch":593,"ax":0},"rag_std":{"n":2,"cw":320,"ch":633,"ax":217},"rag_walk":{"n":6,"cw":349,"ch":626,"ax":142},"rag_work":{"n":4,"cw":365,"ch":597,"ax":182},"vecchio":{"n":6,"cw":323,"ch":651,"ax":144},"remo":{"n":8,"cw":312,"ch":457,"ax":160.0},"tur_lei":{"n":3,"cw":149,"ch":331,"ax":67.5},"tur_lui":{"n":3,"cw":147,"ch":357,"ax":68.5},"gatto":{"n":8,"cw":182,"ch":112,"ax":106.0},"gattara":{"n":3,"cw":179,"ch":290,"ax":112.0},"maga":{"n":5,"cw":166,"ch":370,"ax":81.0},"rob_fun":{"n":4,"cw":202,"ch":390,"ax":87.0},"rob_ven":{"n":2,"cw":221,"ch":370,"ax":90.5},"rob_gla":{"n":6,"cw":245,"ch":438,"ax":124.5},"gatto_j":{"n":4,"cw":235,"ch":174,"ax":95.0},"piccione":{"n":3,"cw":61,"ch":57,"ax":27.0},"rob_gla_j":{"n":3,"cw":359,"ch":366,"ax":201.0},"remo_cl":{"n":3,"cw":284,"ch":430,"ax":91.5},"maga_pet":{"n":1,"cw":214,"ch":317,"ax":85.0},"remo_sit":{"n":1,"cw":277,"ch":363,"ax":180.5}};
-const FILES=['fuori_negozio','fuori_ufficio','tavolo_m','scatola_m','cut_harness','ring','ring_off','cut_c1a','cut_fly2','cut_c3a','cut_c3b','deck_ring','deck_ring_k','cima_off','cabina','ponte','timon','prot','wake','act','capt','robot','items','bed_sleep','bed_wake','cas_open','cas_empty','robot_off','cav_coil','cav_conn','approdo','mappa','bar_fuori','bar_banco','bar_saletta','bar_corridoio','cut_bm1','cut_bm2','cut_bm3','cut_bm4a','cut_bm4b','jb_off','ui_back','bman','bman_reach','jb_pov','vecchio','rag_sit','rag_std','rag_walk','rag_work','cassetta_c','cassetta_a','cuffie_s','gettone_s','bicchiere_p','bicchiere_v','cab_pov','scr_back','scr_front','sedia_r','cab_open','sal_sedia','sal_tavolo','menu_pov1','menu_pov2','menu_pov3','menu_pov4','bar_corridoio2','foto_big','amb','amb_tplate','amb_tmask','amb2','colosseo','sportello','negozio','vicolo','remo','remo_sit','tur_lei','tur_lui','gatto','gattara','maga','rob_fun','rob_ven','rob_gla','pov_tel','pov_eti','pov_sfera2','pov_sfera3','pov_sfera_m','pov_sfera_u','tavolo_m2','vicolo_v','vicolo_a','pov_olio1','pov_olio2','pov_olio3','maga_pet','rob_gla_j','gatto_j','piccione','pov_tel2','remo_cl','f01','f02','f03','f04'];
+const FILES=['fuori_negozio','fuori_ufficio','tavolo_m','scatola_m','cart_m','palo_m','cut_harness','ring','ring_off','cut_c1a','cut_fly2','cut_c3a','cut_c3b','deck_ring','deck_ring_k','cima_off','cabina','ponte','timon','prot','wake','act','capt','robot','items','bed_sleep','bed_wake','cas_open','cas_empty','robot_off','cav_coil','cav_conn','approdo','mappa','bar_fuori','bar_banco','bar_saletta','bar_corridoio','cut_bm1','cut_bm2','cut_bm3','cut_bm4a','cut_bm4b','jb_off','ui_back','bman','bman_reach','jb_pov','vecchio','rag_sit','rag_std','rag_walk','rag_work','cassetta_c','cassetta_a','cuffie_s','gettone_s','bicchiere_p','bicchiere_v','cab_pov','scr_back','scr_front','sedia_r','cab_open','sal_sedia','sal_tavolo','menu_pov1','menu_pov2','menu_pov3','menu_pov4','bar_corridoio2','foto_big','amb','amb_tplate','amb_tmask','amb2','colosseo','sportello','negozio','vicolo','remo','remo_sit','tur_lei','tur_lui','gatto','gattara','maga','rob_fun','rob_ven','rob_gla','pov_tel','pov_eti','pov_sfera2','pov_sfera3','pov_sfera_m','pov_sfera_u','tavolo_m2','vicolo_v','vicolo_a','pov_olio1','pov_olio2','pov_olio3','maga_pet','rob_gla_j','gatto_j','piccione','pov_tel2','remo_cl','f01','f02','f03','f04'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),W=1376,H=768;
 const talkEl=$('talk'),ambEl=$('amb'),lineEl=$('line'),invEl=$('inv'),dlgEl=$('dlg'),panelEl=$('panel'),fadeEl=$('fade');
@@ -1213,7 +1213,7 @@ const SIT_S=.764,SIT_P=[935,566];
 const remoVersoP=()=>REMO.talk||REMO.lookP||(busy&&ACT_H&&ACT_H.id==='remo');
 const remoS=()=>S.f.remoSu?scaleAt(ROOMS.colosseo,588):scaleAt(ROOMS.colosseo,Math.max(600,REMO.y));
 /* dove sta il gatto: scatola (sotto il banco) → fuori → passaggio → muretto → tombino */
-const GPOS={scatola:[1915,646],muro1:[1540,452],muro2:[1352,452],cartellone:[1266,236],tombino:[790,660]};
+const GPOS={scatola:[1915,646],muro1:[1650,452],muro2:[1510,452],cartellone:[1334,233],tombino:[790,660]};
 const GDEP={muro1:575,muro2:575,cartellone:592};/* profondità (piede del rialzo) per scala e ordine di disegno */
 const GORD=['scatola','muro1','muro2','cartellone','tombino'];
 /* aiuto: prossimo rialzo e verso in cui il gatto guarda quando si ha lo specchietto in mano */
@@ -1224,7 +1224,7 @@ const gatMira=()=>(sel==='specchio'||MIRA)&&!!gatNext()&&S.f.missione&&!GAT.anim
 function gatGuarda(f){const n=gatNext();if(!(sel==='specchio'||MIRA)||!n||!S.f.missione||GAT.anim||GAT.j)return f;return GPOS[n][0]<GAT.x}
 const gatS=()=>scaleAt(ROOMS.colosseo,GAT.d||GAT.y,GAT.x);
 let CLICK_XY=null;
-const PIC={anim:null,x:1296,y:238};
+const PIC={anim:null,x:1334,y:233},PIC_K=1.6;/* il piccione sta sulla cima del cartellone, un po' più grande */
 const gatSt=()=>GORD.includes(S.f.gatto)?S.f.gatto:'scatola';
 function gatReset(){const st=gatSt(),[x,y]=GPOS[st];Object.assign(GAT,{x,y,d:GDEP[st]||0,j:null,anim:null,pose:null,flip:false,peek:0});PIC.anim=null}
 function remoReset(){Object.assign(REMO,S.f.remoSu?{x:888,y:470}:{x:790,y:662});REMO.pose=null;REMO.talk=false;REMO.shoot=0}
@@ -1279,7 +1279,7 @@ function drawColosseo(list){
     const pk=gatSt()==='scatola'&&!GAT.anim&&GAT.peek>T;drawFrame('gatto',(!pk&&gatMira())?7:f,Math.round(pk?1850:GAT.x),Math.round(pk?660:GAT.y),pk?scaleAt(ROOMS.colosseo,660):gatS(),pk?true:gatGuarda(GAT.flip))}})}
   /* il piccione sulla transenna */
   if(S.f.missione&&(S.f.piccione==='su'||PIC.anim))list.push({y:593,d:()=>{const a=PIC.anim;const f=a?(Math.floor(T/110)%2?1:2):(Math.floor(T/2600)%5===4?1:0);
-    drawFrame('piccione',f,Math.round(PIC.x),Math.round(PIC.y+(a?0:(Math.floor(T/700)%2))),scaleAt(ROOMS.colosseo,592,PIC.x),a?a.flip:false)}});
+    drawFrame('piccione',f,Math.round(PIC.x),Math.round(PIC.y+(a?0:(Math.floor(T/700)%2))),scaleAt(ROOMS.colosseo,592,PIC.x)*PIC_K,a?a.flip:false)}});
   /* gattara e chiromante */
   list.push({y:GATTARA.y,d:()=>drawFrame('gattara',GATTARA.pose!=null?GATTARA.pose:GATTARA.talk?1:0,GATTARA.x,GATTARA.y,npcS(GATTARA,'colosseo'),true)});
   /* la chiromante è seduta dietro il banco: si taglia sotto il piano e poi si ridisegna il banco davanti */
@@ -1290,6 +1290,8 @@ function drawColosseo(list){
   /* il gatto dentro la scatola: si vede la testa, il davanti della scatola lo copre */
   if(S.f.missione&&gatSt()==='scatola'&&!GAT.anim&&!GAT.j&&!(GAT.peek>T))list.push({y:632,d:()=>{const f=Math.floor(T/5000)%5===4?6:Math.floor(T/3700)%6===5?5:4;drawFrame('gatto',gatMira()?7:f,1925,gatMira()?606:632,scaleAt(ROOMS.colosseo,632,1925),gatGuarda(false))}});
   list.push({y:640,d:()=>ctx.drawImage(IMG.scatola_m,1810,560)});
+  /* cartello e lampione stanno davanti al muretto: il gatto sul muretto passa dietro (ritagli dello sfondo) */
+  list.push({y:600,d:()=>{ctx.drawImage(IMG.cart_m,1266,370);ctx.drawImage(IMG.palo_m,1428,370)}});
 }
 const MAGA_CUT=660;
 function drawColosseoPost(){if(S.room==='colosseo')turFlash();if(T<FLASH){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(Math.round(camX),0,W,H)}}
@@ -1385,11 +1387,11 @@ Object.assign(ROOMS,{
     /* luce dello specchietto: zone del selciato, attive solo con lo specchietto in mano */
     {id:'verso_bar',n:'verso il bar',r:[0,470,46,298],w:[45,708],def:'vai',exit:'bar_fuori',to:[170,622],look:'Di là, a piedi, si torna al vicolo del Bar Sottosopra.'},
     {id:'luce_selciato',n:'selciato',r:[640,560,1420,208],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta('selciato');return true}}},
-    {id:'luce_muro',n:'muretto',r:[1250,390,460,110],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta(CLICK_XY&&CLICK_XY[0]>1445?'muro1':'muro2');return true}}},
+    {id:'luce_muro',n:'muretto',r:[1420,390,300,110],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta(CLICK_XY&&CLICK_XY[0]>1445?'muro1':'muro2');return true}}},
     {id:'luce_transenna',n:'transenna',r:[960,425,215,95],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await say(P,'Il gatto guarda la transenna. Troppo stretta per sedercisi: lui ha un certo peso.');return true}}},
-    {id:'luce_cartellone',n:'cartellone',r:[1198,192,140,280],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta('cartellone');return true}}},
+    {id:'luce_cartellone',n:'cartellone',r:[1250,192,160,280],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta('cartellone');return true}}},
     {id:'luce_tombino',n:'tombino',r:[685,615,215,75],show:()=>sel==='specchio',use:async i=>{if(i==='specchio'){await specchioPunta('tombino');return true}}},
-    {id:'piccione',n:'piccione',r:[1270,190,60,50],show:()=>S.f.missione&&S.f.piccione==='su',look:'Un piccione romano. Sta in cima al cartellone come un vigile urbano: fermo, e convinto di avere ragione.',mano:()=>say(P,'È troppo in alto. E comunque mi guarda male.'),use:async i=>{if(i==='specchio'){await specchioPunta('piccione');return true}}},
+    {id:'piccione',n:'piccione',dyn:()=>{const k=scaleAt(ROOMS.colosseo,592,PIC.x)*PIC_K;return[PIC.x-30*k,PIC.y-57*k,61*k,57*k]},show:()=>S.f.missione&&S.f.piccione==='su',look:'Un piccione romano. Sta in cima al cartellone come un vigile urbano: fermo, e convinto di avere ragione.',mano:()=>say(P,'È troppo in alto. E comunque mi guarda male.'),use:async i=>{if(i==='specchio'){await specchioPunta('piccione');return true}}},
     /* personaggi */
     {id:'gatto',n:'gatto rosso',dyn:()=>{const s=gatS();return[GAT.x-70*s,GAT.y-110*s,140*s,110*s]},show:()=>S.f.missione&&gatSt()!=='scatola',get w(){const gy=GAT.d||GAT.y;return GAT.x>1000?[GAT.x-150,Math.max(640,Math.min(716,gy+40))]:[GAT.x+160,Math.min(716,gy+30)]},look:()=>gatSt()==='tombino'?'Il nuovo monumento. Seduto sul tombino come un imperatore. Ogni tanto si lecca. Anche gli imperatori.':'Il gatto rosso. Grosso, sornione, con l\'orecchio sinistro intaccato. Aspetta la prossima lucetta.',
       mano:()=>gatTocca(),take:()=>gatTocca(true),talk:()=>gatTocca(),use:async i=>{if(i==='specchio'){await specchioGatto();return true}if(i==='permesso'||i==='foto'||i==='certificato'){await say(P,'Non credo sia il tipo che legge i documenti.');return true}}},
@@ -1765,14 +1767,14 @@ function gatSalta(dest){const g=GEN,fromBox=gatSt()==='scatola',[x1,y1]=GPOS[des
       GAT.j=null;x0=lx;y0=ly;d0=ly;dir=x1<x0?-1:1;rise=y0-y1>100;drop=false}
     if(rise){
       /* cammina fino a poco prima del rialzo, si prepara, poi salta in su */
-      const sx=x1-dir*55;if(Math.abs(sx-x0)>10)await gatWalk(sx,y0,Math.abs(sx-x0)*7);if(g!==GEN)return;
+      const sx=dest==='cartellone'?1428:x1-dir*55;if(Math.abs(sx-x0)>10)await gatWalk(sx,y0,Math.abs(sx-x0)*7);if(g!==GEN)return;
       await prepara(1000);if(g!==GEN)return;
       GAT.j={f:3};await anim(700,u=>{const e=1-(1-u)*(1-u);GAT.x=sx+(x1-sx)*e;GAT.y=y0+(y1-y0)*e-45*Math.sin(Math.PI*u);GAT.d=d0+(d1-d0)*e;GAT.j={f:u<.8?3:0}});
       GAT.x=x1;GAT.y=y1;GAT.d=d1;GAT.j={f:0};await anim(350,()=>{})}
     else if(drop){
       /* scende a terra con un balzo vicino al rialzo, poi va al tombino a piedi */
       await prepara(700);if(g!==GEN)return;
-      const lx=x0+dir*70;GAT.j={f:2};await anim(650,u=>{GAT.x=x0+(lx-x0)*u;GAT.y=y0+(y1-y0)*u*u-50*Math.sin(Math.PI*u);GAT.d=0});
+      const lx=x0+dir*70;GAT.j={f:2};await anim(650,u=>{GAT.x=x0+(lx-x0)*u;GAT.y=y0+(y1-y0)*u*u-50*Math.sin(Math.PI*u);GAT.d=700});
       GAT.x=lx;GAT.y=y1;GAT.d=0;GAT.j={f:0};await anim(400,()=>{});if(g!==GEN)return;
       GAT.j=null;await gatWalk(x1,y1,Math.abs(x1-lx)*7);if(g!==GEN)return;GAT.x=x1;GAT.y=y1}
     else{
@@ -1795,7 +1797,7 @@ async function specchioPunta(dest){
     else{S.f.gFail=(S.f.gFail||0)+1;if(S.f.gFail>=3){GLINT.on=true;GLINT.step=gatSt();GLINT.x=GPOS[n][0];GLINT.y=GPOS[n][1]-8}}}}
   const tgt=(dest==='selciato'||dest==='piccione')?xy:[GPOS[dest][0],GPOS[dest][1]-6];
   P.face=tgt[0]>P.x?1:-1;await pose('act',3,0);
-  LUCE.on=true;LUCE.x=dest==='piccione'?PIC.x:tgt[0];LUCE.y=dest==='piccione'?PIC.y-28:tgt[1];LUCE.t0=T;SFX.blip();await wait(450);
+  LUCE.on=true;LUCE.x=dest==='piccione'?PIC.x:tgt[0];LUCE.y=dest==='piccione'?PIC.y-40:tgt[1];LUCE.t0=T;SFX.blip();await wait(450);
   try{
     if(!S.f.missione||gatSt()==='tombino'){await say(P,'Una bella lucetta. Nessuno la guarda.');return}
     if(dest==='piccione'){if(S.f.piccione!=='su')return;
@@ -1820,7 +1822,7 @@ async function specchioPunta(dest){
     if(dest==='tombino'){P.pose=null;await nuovoMonumento();return}
     const L={muro1:'Esce! Un balzo, ed è sul muretto. Da lassù guarda la lucetta come un generale.',muro2:'Percorre il muretto in passerella. Senza fretta: il pubblico è suo.',cartellone:'Su, in cima al cartellone. Adesso è lui il monumento più alto della piazza.'};
     P.pose=null;await say(P,L[dest]);render();
-    if(dest==='muro2'&&!S.f.piccione){S.f.piccione='su';playS('piccioni',.8,panX(PIC.x));await picVola(900,60,1296,238,1300,false);PIC.x=1296;PIC.y=238;
+    if(dest==='muro2'&&!S.f.piccione){S.f.piccione='su';playS('piccioni',.8,panX(PIC.x));await picVola(900,60,1334,233,1300,false);PIC.x=1334;PIC.y=233;
       await say(P,'Un piccione atterra in cima al cartellone. Il gatto si irrigidisce.')}
   }finally{MIRA=false;LUCE.on=false;P.pose=null;
     if(S.room==='colosseo'&&has('specchio')&&gatSt()!=='tombino'){setVerb('usa');sel='specchio';renderInv();upLine()}}
