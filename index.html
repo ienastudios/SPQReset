@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 02:11</div>
+<div id="ver">v. 12/12/2026 02:13</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1809,9 +1809,12 @@ async function specchioPunta(dest){
     if(dest!==n&&Math.hypot((xy[0]-GPOS[n][0])*.8,xy[1]-GPOS[n][1])<130)dest=n;
     if(dest===n)S.f.gFail=0;
     else{S.f.gFail=(S.f.gFail||0)+1;if(S.f.gFail>=3){GLINT.on=true;GLINT.t0=T;GLINT.step=gatSt();GLINT.x=(LUCE_AT[n]||[GPOS[n][0],GPOS[n][1]-8])[0];GLINT.y=(LUCE_AT[n]||[GPOS[n][0],GPOS[n][1]-8])[1]}}}}
-  const tgt=(dest==='selciato'||dest==='piccione')?xy:(LUCE_AT[dest]||[GPOS[dest][0],GPOS[dest][1]-6]);
+  if(dest==='piccione'&&S.f.piccione!=='su')dest='cartellone';
+  const tgt=(dest==='selciato'||dest==='piccione')?xy.slice():(LUCE_AT[dest]||[GPOS[dest][0],GPOS[dest][1]-6]);
+  /* la lucetta non vola mai in aria: sul cartello resta sul cartello, altrove cade a terra */
+  if(dest==='selciato'){const onSign=tgt[0]>1266&&tgt[0]<1400&&tgt[1]>=232&&tgt[1]<=459;if(tgt[0]>1266&&tgt[0]<1400&&tgt[1]<232)tgt[1]=254;else if(!onSign&&tgt[1]<452)tgt[1]=640}
   P.face=tgt[0]>P.x?1:-1;await pose('act',3,0);
-  LUCE.on=true;LUCE.x=dest==='piccione'?PIC.x:tgt[0];LUCE.y=dest==='piccione'?PIC.y-40:tgt[1];LUCE.t0=T;SFX.blip();await wait(450);
+  LUCE.on=true;LUCE.x=dest==='piccione'?PIC.x:tgt[0];LUCE.y=dest==='piccione'?PIC.y-26:tgt[1];LUCE.t0=T;SFX.blip();await wait(450);
   try{
     if(!S.f.missione||gatSt()==='tombino'){await say(P,'Una bella lucetta. Nessuno la guarda.');return}
     if(dest==='piccione'){if(S.f.piccione!=='su')return;
@@ -1844,7 +1847,7 @@ async function specchioPunta(dest){
     if(S.room==='colosseo'&&has('specchio')&&gatSt()!=='tombino'){setVerb('usa');sel='specchio';renderInv();upLine()}}
 }
 async function specchioGatto(){
-  await pose('act',3,0);LUCE.on=true;LUCE.x=GAT.x;LUCE.y=GAT.y-50;LUCE.t0=T;await wait(500);
+  await pose('act',3,0);LUCE.on=true;LUCE.x=GAT.x;LUCE.y=GAT.y-22;LUCE.t0=T;await wait(500);
   await say(P,'La luce gli finisce sulla schiena. Non la vede: la coda ci passa attraverso, e lui resta dov\'è.');LUCE.on=false;P.pose=null}
 /* E11: il nuovo monumento */
 async function nuovoMonumento(){
