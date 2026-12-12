@@ -221,7 +221,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 13:43</div>
+<div id="ver">v. 12/12/2026 13:46</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1190,7 +1190,7 @@ async function knock(){SFX.tunk();await wait(160);SFX.tunk();const i=S.f.bussa=(
 const SAYS=new Set(['Permesso.','Ciao.','Ehi, senti...','Posso chiederti una cosa?','Buongiorno.','Scusa...','Salve.','Mi scusi...','Posso disturbarla?','Salve, di nuovo.','Posso disturbarla un attimo?','Scusi, un\'altra cosa...','Sto cercando una persona. Mi dai una mano?','Come si chiama?','Ieri sera mi hai visto?','Mi aiuti adesso?','Il jukebox si è piantato sul lato B.','Che trucco aveva?','Un gettone. Grazie.','Senti... il cabinato si è bloccato. Me lo ripari?','S\'era incastrato pure ieri?','Una ragazza? Stava qui con me?','Ieri sera... com\'era lei?','Tiè. Stavano sotto la sedia.','Senti, ieri sera ero qui?','Scusi...','Una domanda...','Mi sente?','No, grazie. Per ora.']);
 
 const MAPN={navona:[772,242],bar:[282,586],sisto:[450,556],ponteW:[448,336],ponteE:[858,336],prato:[1040,462],eur:[1205,668],colosseo:[1128,320],negozio:[978,458],ufficio:[1190,410]};
-const MAPE={bar:['sisto'],sisto:['bar','ponteW'],ponteW:['sisto','ponteE'],ponteE:['ponteW','prato','colosseo','navona'],navona:['ponteE'],colosseo:['ponteE','negozio','ufficio'],negozio:['colosseo'],ufficio:['colosseo'],prato:['ponteE','eur'],eur:['prato']};
+const MAPE={bar:['sisto'],sisto:['bar','ponteW'],ponteW:['sisto','ponteE'],ponteE:['ponteW','prato','colosseo','navona','negozio'],navona:['ponteE'],colosseo:['ponteE','ufficio'],negozio:['ponteE','ufficio'],ufficio:['colosseo','negozio'],prato:['ponteE','eur'],eur:['prato']};
 /* mappa: nomi sui luoghi raggiungibili (MAPL) e nuvole sulle zone ancora da scoprire (MAPFOG).
    Per sbloccare un luogo: aggiungere l'hotspot nella stanza 'mappa', una riga in MAPL, e togliere/condizionare la nuvola. */
 const MAPL=[{h:'m_bar',m:[300,578],l:[300,538]},{h:'m_sisto',m:[468,548],l:[468,506]},{h:'m_colosseo',m:[1148,308],l:[1148,346]},{h:'m_negozio',m:[995,448],l:[995,474]},{h:'m_ufficio',m:[1205,400],l:[1205,426]},{h:'m_navona',m:[790,232],l:[790,116]}];
@@ -1215,7 +1215,12 @@ function drawMapOverlay(){
 }
 function mapNodeFor(r){return /^(fuori_negozio|negozio)$/.test(r)?'negozio':/^(fuori_ufficio|sportello)$/.test(r)?'ufficio':/^(colosseo|vicolo|tel_pov|eti_pov|galleria)$/.test(r)?'colosseo':/^(bar_|jb_|cab_|menu_)/.test(r)?'bar':'sisto'}
 function mapPath(a,b){const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of MAPE[n])if(!(m in prev)){prev[m]=n;q.push(m)}}const out=[];for(let n=b;n;n=prev[n])out.unshift(n);return out}
-async function mapRoute(t){const from=S.mapNode||'sisto';for(const n of mapPath(from,t).slice(1)){await walkTo(...MAPN[n]);S.mapNode=n}S.mapNode=t}
+/* punti intermedi lungo strade, quai e ponte: da a verso b (al contrario si leggono al rovescio) */
+const MAPW={'bar>sisto':[[330,596],[395,578]],'sisto>ponteW':[[470,524],[458,464],[447,404],[442,356]],'ponteW>ponteE':[[540,334],[640,330],[760,326]],
+ 'ponteE>navona':[[850,316],[818,286]],'ponteE>colosseo':[[886,322],[935,296],[1000,292],[1070,298]],'ponteE>prato':[[900,360],[980,420],[1020,450]],
+ 'ponteE>negozio':[[835,376],[860,420],[920,452]],'negozio>ufficio':[[1060,470],[1130,444]],'colosseo>ufficio':[[1118,350],[1120,400],[1152,428]]};
+function mapWay(a,b){return MAPW[a+'>'+b]||(MAPW[b+'>'+a]||[]).slice().reverse()}
+async function mapRoute(t){const from=S.mapNode||'sisto';let cur=from;for(const n of mapPath(from,t).slice(1)){for(const p of mapWay(cur,n))await walkTo(p[0],p[1]);await walkTo(...MAPN[n]);S.mapNode=n;cur=n}S.mapNode=t}
 /* ---------- Capitolo 3: il Colosseo («La caduta dell'Impero») ---------- */
 /* Panorama largo (Colosseo a sinistra, gattara e chiromante a destra); dal panorama: strada a destra = ufficio comunale,
    arco nel rudere = negozio di souvenir; dal negozio (porta sul retro) = vicolo dei gladiatori. */
