@@ -75,11 +75,11 @@ Punta e clicca alla Monkey Island (3 medaglioni occhio/mano/bocca, inventario, �
 **Lei**: capelli lunghi scuri e mossi, vestito rosso corto.
 **Da aggiungere**: non si riflette (specchio), il gatto va da lei, drink di colore inesistente, paga col dito.
 
-## Stato (11 dic 2026, «v. 11/12/2026 15:55»)
+## Stato (12 dic 2026)
 1. **Prologo e Capitolo 1** completi.
 2. **Capitolo 2 — Bar Sottosopra** completo (`docs/cap2_bar.md`).
 3. **Animazioni d'ambiente** di cabina, ponte, timoneria e delle stanze del Cap. 2 (`docs/animazioni.md`).
-4. **Capitolo 3 «La caduta dell'Impero» (Colosseo)** completo (`docs/cap3_colosseo.md` + `docs/cap3_ritocchi.md`, suoni in `docs/cap3_suoni.md`). Finisce con Arturo e Piazza Navona sulla mappa («Continua...»).
+4. **Capitolo 3 «La caduta dell'Impero» (Colosseo)** CHIUSO il 12 dic 2026 (minigioco specchietto/gatto rifinito, foto di Remo sul suo telefono con protagonista sfatto, battute a fine foto, cartello «Piazza Navona» davanti al Comune) (`docs/cap3_colosseo.md` + `docs/cap3_ritocchi.md`, suoni in `docs/cap3_suoni.md`). Finisce con Arturo e Piazza Navona sulla mappa («Continua...»).
 - **Checkpoint**: 0 risveglio; 1-16 prologo e Cap. 1; 17-24 Cap. 2; 25 foto presa; 26+ Cap. 3. Stanno in `Object.assign(CPREC,…)` subito dopo `const CPREC`.
 
 ## Da decidere con Fabio

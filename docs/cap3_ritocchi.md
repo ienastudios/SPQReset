@@ -31,12 +31,19 @@ Versione «v. 11/12/2026 15:55». Checkpoint del Cap. 3 registrati di nuovo con 
 ## Colosseo
 - Uscita a sinistra `verso_bar` → `bar_fuori` (170,622). Davanti al bar tutto il vicolo è cliccabile.
 
-## Specchietto e gatto (minigioco)
-- Niente zone al sole/ombra. Regola spiegata da gattara e nota `lucetta`: il gatto salta sulla lucetta se è «in alto e vicina», un salto alla volta.
-- Indizi `GHINT` dopo un tentativo sbagliato: dice dove guarda il gatto (muretto → cartellone → cima del cartellone → tombino).
-- Percorso `GORD=['scatola','muro1','muro2','cartellone','tombino']`, `GPOS` scatola [1915,646], muro1 [1540,452], muro2 [1352,452], cartellone [1266,236], tombino [790,660].
-- Salto `gatSalta` (foglio `gatto_j`); piccione sul cartellone, lucetta negli occhi → vola via.
-- Tombino solo con Remo sul piedistallo → `nuovoMonumento`. Checkpoint «Cap. 3: gatto sul cartellone».
+## Specchietto e gatto (minigioco) — versione finale (12 dic)
+- Percorso `GORD=['scatola','muro1','cartellone','tombino']` (muro2 tolto; `gatSt` lo mappa su muro1 per i vecchi salvataggi). `GPOS`: scatola [1915,646], muro1 [1560,452], cartellone [1334,233], tombino [790,660]. Il piccione arriva dopo il muretto e va scacciato con la lucetta.
+- Specchietto sempre selezionato dopo ogni tentativo. Calamita piccola; al 3° errore sullo stesso passo compare il bagliorino (`GLINT`, 3 s). La lucetta (`LUCE`) non vola mai in aria: sul cartello cade sul bordo (`LUCE_AT`), cielo → a terra.
+- Il gatto guarda il prossimo punto (`gatGuarda`, `MIRA`); la camera inquadra gatto + punto. Dopo il salto il protagonista avanza. Salto in più tempi (`gatSalta`, fogli `gatto`, `gatto_j`, `gatto_top`); sul cartello posa «a pagnotta» (`gatto_top`, Higgsfield, posa B). Passa DIETRO cartello e lampione (ritagli `cart_m`, `palo_m`).
+- «Continua» ripristina il gatto al suo posto (`gatReset` dopo il caricamento).
+- Nuovo monumento: la camera inquadra il cartello con zoom 1,18 (`CAMF`) e torna. Turista accovacciato: lampo del telefono e dello schermo a ogni scatto (`TUR`, solo nella posa accovacciata). Sprite `tur_lui` frame 1 = accovacciato.
+
+## Foto di Remo (galleria)
+- Le 4 foto (`f01`-`f04`) mostrano il protagonista sfatto (capelli in aria, occhiaie, mezzo ubriaco), rifatte con Nano Banana incollando solo la zona del protagonista. La galleria le mostra dentro il telefono tenuto dalla mano di Remo: composizioni `fp1`-`fp4` (cornice `pov` Higgsfield con schermo verde sostituito dalla foto).
+- A fine visione (`galChiudi`) battuta sarcastica: 1ª «Un lampeggiante della polizia regalato a un gladiatore…», 2ª «Quattro foto, e in tutte e quattro sorrido…», poi si alternano (`S.f.galN`).
+
+## Davanti al Comune
+- Cartello stradale «Piazza Navona» con freccia a destra nello sfondo `fuori_ufficio` (per il Cap. 4). Scala del protagonista in quella stanza `sc:[.76,.92]`. Il palo non ha ancora `block` né uscita cliccabile.
 
 ## In sospeso
 - Dopo la salita, chiedere a Remo della sera prima: «finché non trovi un sostituto non posso andarmene, mi fanno la multa uguale». Proposta per giustificare il gatto (in attesa di Fabio): Remo «uno che fotografano più de me», gag dei turisti «Neko! Neko!», conferma della gattara.
