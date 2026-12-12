@@ -214,7 +214,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 01:41</div>
+<div id="ver">v. 12/12/2026 01:42</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -2581,7 +2581,10 @@ async function act(h,force){
     else if(v==='mano')await hand(h);
     else if(v==='apri'){if(h.exit){await goRoom(h.exit,h.to);return}await(h.apri?h.apri():say(P,pick(NOOPEN)))}
     else if(v==='usa'){if(!(h.use&&await h.use(item))){if(!item&&h.exit){await goRoom(h.exit,h.to);return}await say(P,item?(ITEMS[item]&&ITEMS[item].fail||pick(NOUSE)):'Usarlo come? Mi serve un\'idea.')}}
-  }finally{ACT_H=null;actWalking=false;busy=false;soft=false;P.pose=null;upLine();renderInv();
+  }finally{ACT_H=null;actWalking=false;busy=false;soft=false;P.pose=null;
+    /* lo specchietto resta selezionato finché serve (anche dopo un tentativo sbagliato) */
+    if(item==='specchio'&&S.room==='colosseo'&&has('specchio')&&S.f.missione&&gatSt()!=='tombino'){setVerb('usa');sel='specchio'}
+    upLine();renderInv();
     if(pendingClick){const[x,y]=pendingClick;pendingClick=null;setTimeout(()=>{if(busy)return;const h=hotAt(x,y);if(h){act(h);return}if(ROOMS[S.room].map||ROOMS[S.room].pov)return;setVerb('vai');walkTo(x,y)},0)}}
 }
 /* domanda già fatta = sbiadita, ma solo se la risposta oggi sarebbe la stessa (uk = stato da cui dipende la risposta) */
