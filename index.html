@@ -103,7 +103,7 @@ body.mapfull #mapclose,body.mapfull #mapnote{display:block}
 <h2>Come si gioca</h2>
 <ul>
 <li><b>Clic</b>: azione principale. Parli con le persone, guardi gli oggetti, attraversi porte e boccaporto, cammini sul pavimento.</li>
-<li><b>Clic destro</b> (sul telefono <b>pressione lunga</b>): guardi qualsiasi cosa, anche gli oggetti nell'inventario.</li>
+<li><b>Clic destro</b> (sul telefono <b>pressione lunga</b>) su una cosa della scena: si apre un menù con le azioni possibili (guarda, mano, parla). Sull'inventario: guardi l'oggetto.</li>
 <li><b>Occhio, mano, bocca</b>: scegli un medaglione nel pannello (guarda, usa, parla), poi clicca nella scena.</li>
 <li><b>Usare un oggetto</b>: clicca l'oggetto nell'inventario, poi la cosa su cui usarlo.</li>
 <li>Clicca durante una battuta per saltarla.</li>
@@ -203,6 +203,13 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 .phone{width:56px;height:96px;margin:0 auto;border:5px solid var(--gold);border-radius:8px;box-shadow:3px 3px 0 #2a1508;animation:rot 2.4s ease-in-out infinite}
 @keyframes rot{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (max-width:600px){#rotov{display:grid}}
+#amenu{position:absolute;z-index:30;display:flex;gap:6px;padding:6px;background:rgba(18,8,2,.94);border:3px solid;border-color:#6a4520 #120802 #120802 #6a4520;animation:am .12s ease-out}
+@keyframes am{from{transform:scale(.7);opacity:0}}
+#amenu button{width:clamp(48px,5.6vw,64px);aspect-ratio:1;position:relative;background:radial-gradient(circle at 50% 40%,#3a2412,#170b04 75%);border:3px solid;border-color:#6a4520 #120802 #120802 #6a4520;padding:0;cursor:pointer;color:#f2c94c}
+#amenu button::before{content:'';position:absolute;inset:8% 8% 28% 8%;background:url(img/verbs.webp) 0 0/300% 100% no-repeat}
+#amenu button[data-v=mano]::before{background-position:50% 0}#amenu button[data-v=parla]::before{background-position:100% 0}
+#amenu button span{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:clamp(10px,1.3vw,14px);text-shadow:1px 1px 0 #120802}
+#amenu button:hover,#amenu button:active{border-color:#fff3b8 #c99a3a #c99a3a #fff3b8}
 </style>
 <div id="rotov" role="dialog" aria-label="Ruota il telefono per giocare"><div>
 <div class="phone" aria-hidden="true"></div>
@@ -221,7 +228,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 16:42</div>
+<div id="ver">v. 12/12/2026 16:45</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -2713,9 +2720,26 @@ function lpStart(e,fn){if(e.pointerType!=='touch')return;lpFired=false;clearTime
 function lpCancel(){clearTimeout(lp)}
 async function lookItem(k){if(k==='foto'){busy=true;upLine();await fotoView([val(ITEMS.foto.d)]);busy=false;upLine();return}busy=true;soft=true;cancelSoft=false;upLine();if(k==='tel'&&S.f.carico)P.pose=['act',5];if(k==='big')P.pose=['act',7];await say(P,val(ITEMS[k].d));P.pose=null;busy=false;soft=false;upLine()}
 async function lookAt(x,y){if(busy&&actWalking){abortWalk(()=>{const h=hotAt(x,y);if(h)act(h,'guarda')});return}if(busy&&soft)await interrupt();else if(skip){skip();return}if(busy)return;const h=hotAt(x,y);if(h)act(h,'guarda')}
-cv.addEventListener('pointerdown',e=>{const[x,y]=toCv(e);lpStart(e,()=>lookAt(x,y))});
+/* menù azioni: clic destro o pressione lunga su una cosa della scena */
+const AMENU=document.createElement('div');AMENU.id='amenu';AMENU.hidden=true;$('stage').appendChild(AMENU);
+const AMN={guarda:'Guarda',mano:'Mano',parla:'Parla'};
+function closeMenu(){AMENU.hidden=true;AMENU.innerHTML='';AMENU._h=null}
+function menuActs(h){if(h.exit||h.go||h.bar||h.node)return[];const a=['guarda'];if(h.take||h.use||h.apri||h.mano)a.push('mano');if(h.talk)a.push('parla');return a.length>1?a:[]}
+function pressAt(cx,cy,x,y){
+  const h=!busy&&!skip&&verb==='vai'&&!sel?hotAt(x,y):null,a=h?menuActs(h):[];
+  if(a.length<2){lookAt(x,y);return}
+  AMENU.innerHTML=a.map(v=>`<button data-v="${v}" aria-label="${AMN[v]}"><span>${AMN[v]}</span></button>`).join('');
+  AMENU.hidden=false;AMENU._h=h;
+  const st=$('stage').getBoundingClientRect(),m=24,w=AMENU.offsetWidth,hh=AMENU.offsetHeight,px=cx-st.left,py=cy-st.top;
+  let l=px+34;if(l+w>st.width-m)l=px-34-w;
+  l=Math.max(m,Math.min(st.width-w-m,l));
+  const t=Math.max(8,Math.min(st.height-hh-m,py-hh/2));
+  AMENU.style.left=l+'px';AMENU.style.top=t+'px'}
+AMENU.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-v]'),h=AMENU._h;if(!b||!h)return;closeMenu();if(busy&&soft)interrupt().then(()=>act(h,b.dataset.v));else if(!busy)act(h,b.dataset.v)});
+cv.addEventListener('click',()=>{if(!AMENU.hidden&&!lpFired)closeMenu()},true);
+cv.addEventListener('pointerdown',e=>{const[x,y]=toCv(e),cx=e.clientX,cy=e.clientY;lpStart(e,()=>pressAt(cx,cy,x,y))});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n,lpCancel));
-cv.addEventListener('contextmenu',e=>{e.preventDefault();if(lpFired)return;const[x,y]=toCv(e);lookAt(x,y)});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();if(lpFired)return;const[x,y]=toCv(e);pressAt(e.clientX,e.clientY,x,y)});
 invEl.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b)lpStart(e,()=>{if(!busy&&!skip)lookItem(b.dataset.i)})});
 ['pointerup','pointercancel'].forEach(n=>invEl.addEventListener(n,lpCancel));
 invEl.addEventListener('contextmenu',e=>{e.preventDefault();if(lpFired)return;const b=e.target.closest('[data-i]');if(!b)return;if(skip){skip();return}if(!busy)lookItem(b.dataset.i)});
