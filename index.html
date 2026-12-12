@@ -221,7 +221,7 @@ h1{margin:0;font:700 clamp(20px,1.75vw,30px)/1.05 "Jersey 15",monospace;color:va
 <div class="devrow"><button class="tb" id="devcopy">Copia</button><button class="tb" id="devload">Carica questo stato</button><button class="tb" id="devreset">Nuova partita da zero</button></div>
 </div></div>
 <aside class="side">
-<div id="ver">v. 12/12/2026 13:36</div>
+<div id="ver">v. 12/12/2026 13:37</div>
 <div class="brand"><div><h1>S.P.Q.Reset</h1><p class="sub" id="subtit">Capitolo 1: scendere a terra</p></div>
 <div class="tools"><button class="tb" id="mapbtn" hidden>Mappa</button><button class="tb" id="notebtn" hidden>Taccuino</button><button class="tb" id="aubtn" aria-pressed="true">Audio: sì</button><button class="tb" id="helpbtn" aria-label="Come si gioca">?</button></div></div>
 <section class="panel" id="panel">
@@ -1213,6 +1213,7 @@ function drawMapOverlay(){
     ctx.fillStyle='#7a3b00';ctx.beginPath();ctx.arc(l.m[0],l.m[1],9*pul,0,7);ctx.fill();ctx.fillStyle=hoverH&&hoverH===h?'#fff1c2':'#ffd34a';ctx.beginPath();ctx.arc(l.m[0],l.m[1],5.5*pul,0,7);ctx.fill();
     lab(h.n,l.l[0],l.l[1],hoverH&&hoverH===h?'#fff1c2':'#ffffff')}
 }
+function mapNodeFor(r){return /^(fuori_negozio|negozio)$/.test(r)?'negozio':/^(fuori_ufficio|sportello)$/.test(r)?'ufficio':/^(colosseo|vicolo|tel_pov|eti_pov|galleria)$/.test(r)?'colosseo':/^(bar_|jb_|cab_|menu_)/.test(r)?'bar':'sisto'}
 function mapPath(a,b){const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of MAPE[n])if(!(m in prev)){prev[m]=n;q.push(m)}}const out=[];for(let n=b;n;n=prev[n])out.unshift(n);return out}
 async function mapRoute(t){const from=S.mapNode||'sisto';for(const n of mapPath(from,t).slice(1)){await walkTo(...MAPN[n]);S.mapNode=n}S.mapNode=t}
 /* ---------- Capitolo 3: il Colosseo («La caduta dell'Impero») ---------- */
@@ -2754,7 +2755,7 @@ invEl.addEventListener('dblclick',e=>e.preventDefault());
 $('startbtn').addEventListener('click',()=>{if(AU.on){auInit();unlockSong()}$('startov').hidden=true;if(S.room==='ponte'&&AU.song){AU.nextSong=1500}if(!S.f.intro)intro()});
 $('aubtn').addEventListener('click',()=>setAudio(!AU.on));
 
-$('mapbtn').addEventListener('click',async()=>{if(busy||skip||S.room==='mappa'||!$('dlg').hidden)return;$('mapbtn').classList.remove('new');setVerb('vai');busy=true;upLine();S.mapNode='sisto';MAPBACK={room:S.room,x:Math.round(P.x),y:Math.round(P.y)};await goRoom('mappa',MAPN.sisto);busy=false;upLine()});
+$('mapbtn').addEventListener('click',async()=>{if(busy||skip||S.room==='mappa'||!$('dlg').hidden)return;$('mapbtn').classList.remove('new');setVerb('vai');busy=true;upLine();const mn=mapNodeFor(S.room);S.mapNode=mn;MAPBACK={room:S.room,x:Math.round(P.x),y:Math.round(P.y)};await goRoom('mappa',MAPN[mn]);busy=false;upLine()});
 let MAPBACK=null;
 $('mapclose').addEventListener('click',async()=>{if(busy||skip||S.room!=='mappa')return;const b=MAPBACK&&ROOMS[MAPBACK.room]&&!ROOMS[MAPBACK.room].map?MAPBACK:{room:'approdo',x:640,y:700};busy=true;await leaveMap(b.room,[b.x,b.y]);busy=false;upLine()});
 $('backbtn').addEventListener('click',()=>{$('endov').hidden=true});
